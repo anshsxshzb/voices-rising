@@ -127,13 +127,20 @@ export default function App() {
   }, []);
 
     if (!isAuthReady) {
-    return <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-800"></div></div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F8F7F4] dark:bg-[#0E0F11]">
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#E6E2DA] dark:border-[#272A30] border-t-red-700 dark:border-t-red-400"></div>
+          <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#63615C] dark:text-[#9C9A93]">Voices Rising</span>
+        </div>
+      </div>
+    );
   }
 
   return (
     <Router>
       <ErrorBoundary>
-        <div className="min-h-screen flex flex-col bg-[#FAFAFA] font-sans text-zinc-900">
+        <div className="min-h-screen flex flex-col bg-[#F8F7F4] dark:bg-[#0E0F11] font-sans text-[#141413] dark:text-[#F2EFE9] transition-colors duration-200">
           <Navbar />
           <main className="flex-grow">
             <Routes>

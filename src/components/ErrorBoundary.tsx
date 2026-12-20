@@ -44,13 +44,13 @@ export default class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-zinc-50 py-12 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl shadow-sm border border-zinc-200 text-center">
-            <h2 className="text-2xl font-bold text-red-600 mb-4">Access Denied</h2>
-            <p className="text-zinc-600 mb-6">{displayMessage}</p>
+        <div className="min-h-screen flex items-center justify-center bg-[#F8F7F4] dark:bg-[#0E0F11] py-12 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-md w-full space-y-6 bg-white dark:bg-[#16181C] p-10 rounded-2xl shadow-sm border border-[#E6E2DA] dark:border-[#272A30] text-center">
+            <h2 className="text-2xl font-serif font-bold text-red-700 dark:text-red-400">Access Denied</h2>
+            <p className="text-sm text-[#63615C] dark:text-[#9C9A93] leading-relaxed">{displayMessage}</p>
             <button
               onClick={this.handleReset}
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+              className="inline-flex items-center px-6 py-2.5 rounded-full text-sm font-semibold text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90 transition-opacity"
             >
               Sign Out & Return Home
             </button>

@@ -374,7 +374,15 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
     return (
       <div
         key={comment.id}
-        className={`${isReply ? 'ml-6 sm:ml-10 border-l-2 border-zinc-300 pl-4 py-3' : 'p-6 border border-zinc-200 bg-transparent'} ${comment.isPinned && !isReply ? 'border-zinc-900 bg-zinc-50' : ''}`}
+        className={`${
+          isReply
+            ? 'ml-5 sm:ml-9 border-l-2 border-[#E6E2DA] dark:border-[#272A30] pl-4 py-3'
+            : 'p-5 sm:p-6 rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C]'
+        } ${
+          comment.isPinned && !isReply
+            ? 'ring-1 ring-red-700/30 dark:ring-red-400/30 border-red-300 dark:border-red-500/40'
+            : ''
+        }`}
       >
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -384,34 +392,34 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                 src={comment.authorPhotoURL}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="h-6 w-6 object-cover grayscale border border-zinc-900"
+                className="h-7 w-7 rounded-full object-cover border border-[#E6E2DA] dark:border-[#272A30]"
               />
             ) : null}
-            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-900">
+            <span className="text-xs font-semibold text-[#141413] dark:text-[#F2EFE9]">
               {comment.deleted ? '[deleted]' : comment.authorName}
             </span>
             {!comment.deleted && renderRoleBadges(comment)}
             {comment.isPinned && !isReply && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest border border-zinc-900 bg-zinc-100 text-zinc-900">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400">
                 <Pin className="w-2.5 h-2.5" /> Pinned
               </span>
             )}
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+          <span className="text-[11px] text-[#63615C] dark:text-[#9C9A93]">
             {new Date(comment.createdAt).toLocaleDateString('en-IN', {
               year: 'numeric',
               month: 'short',
               day: 'numeric',
             })}
             {comment.updatedAt && !comment.deleted && (
-              <span className="ml-2 italic normal-case">(edited)</span>
+              <span className="ml-1.5 italic">(edited)</span>
             )}
           </span>
         </div>
 
         {/* Body / Edit Form */}
         {comment.deleted ? (
-          <p className="text-zinc-400 italic font-serif text-sm">This comment was deleted.</p>
+          <p className="text-[#63615C] dark:text-[#9C9A93] italic text-sm">This comment was deleted.</p>
         ) : isEditingThis ? (
           <div className="space-y-3">
             <textarea
@@ -419,20 +427,20 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
               maxLength={COMMENT_MAX_LENGTH}
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
-              className="block w-full border border-zinc-900 focus:border-red-800 focus:ring-0 sm:text-sm p-3 bg-white font-serif italic"
+              className="block w-full rounded-xl border border-[#E6E2DA] dark:border-[#272A30] focus:border-red-700 dark:focus:border-red-400 focus:ring-0 sm:text-sm p-3 bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9]"
             />
             {editError && (
-              <p className="text-xs text-red-800 font-bold uppercase tracking-widest">{editError}</p>
+              <p className="text-xs text-red-700 dark:text-red-400 font-medium">{editError}</p>
             )}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
+              <span className="text-[11px] text-[#63615C] dark:text-[#9C9A93]">
                 {editText.length}/{COMMENT_MAX_LENGTH}
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => { setEditingId(null); setEditText(''); setEditError(''); }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 border border-zinc-900 text-[10px] font-bold uppercase tracking-widest text-zinc-900 hover:bg-zinc-100"
+                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-xs font-medium text-[#141413] dark:text-[#F2EFE9] hover:bg-black/5 dark:hover:bg-white/5"
                 >
                   <X className="w-3 h-3" /> Cancel
                 </button>
@@ -440,7 +448,7 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                   type="button"
                   disabled={isSavingEdit}
                   onClick={() => handleSaveEdit(comment.id)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 border border-zinc-900 text-[10px] font-bold uppercase tracking-widest text-white bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90 disabled:opacity-50"
                 >
                   <Check className="w-3 h-3" /> {isSavingEdit ? 'Saving...' : 'Save'}
                 </button>
@@ -448,7 +456,7 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
             </div>
           </div>
         ) : (
-          <p className="text-zinc-800 text-base whitespace-pre-wrap font-serif leading-relaxed">
+          <p className="text-[#23221F] dark:text-[#E8E4DC] text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
             {comment.text}
           </p>
         )}
@@ -456,7 +464,7 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
         {/* Actions: Reactions, Reply, Pin, Edit, Delete, Report */}
         {!comment.deleted && !isEditingThis && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               {COMMENT_REACTION_EMOJIS.map((emoji) => {
                 const users = comment.reactions?.[emoji] || [];
                 const reacted = currentUserEmail
@@ -467,15 +475,15 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                     key={emoji}
                     type="button"
                     onClick={() => handleReaction(comment, emoji)}
-                    className={`inline-flex items-center gap-1 px-2 py-1 border text-xs transition-colors ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs transition-colors ${
                       reacted
-                        ? 'border-red-800 bg-red-50 text-red-900 font-bold'
-                        : 'border-zinc-300 text-zinc-700 hover:border-zinc-900'
+                        ? 'border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 font-semibold'
+                        : 'border-[#E6E2DA] dark:border-[#272A30] text-[#63615C] dark:text-[#9C9A93] hover:border-[#141413] dark:hover:border-[#9C9A93]'
                     }`}
                     title={`React with ${emoji}`}
                   >
                     <span>{emoji}</span>
-                    {users.length > 0 && <span className="text-[10px] font-bold">{users.length}</span>}
+                    {users.length > 0 && <span className="text-[11px] font-semibold">{users.length}</span>}
                   </button>
                 );
               })}
@@ -489,9 +497,9 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                     setReplyText(nextId && isReply ? `@${comment.authorName} ` : '');
                     setReplyError('');
                   }}
-                  className="inline-flex items-center gap-1 ml-1 text-[10px] font-bold uppercase tracking-widest text-zinc-500 hover:text-zinc-900"
+                  className="inline-flex items-center gap-1 ml-1.5 text-xs font-medium text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9]"
                 >
-                  <CornerDownRight className="w-3 h-3" /> Reply
+                  <CornerDownRight className="w-3.5 h-3.5" /> Reply
                 </button>
               )}
             </div>
@@ -501,8 +509,8 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                 <button
                   type="button"
                   onClick={() => handleTogglePin(comment)}
-                  className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest ${
-                    comment.isPinned ? 'text-red-800 hover:text-red-900' : 'text-zinc-500 hover:text-zinc-900'
+                  className={`inline-flex items-center gap-1 text-xs font-medium ${
+                    comment.isPinned ? 'text-red-700 dark:text-red-400' : 'text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9]'
                   }`}
                   title={comment.isPinned ? 'Unpin comment' : 'Pin comment'}
                 >
@@ -513,7 +521,7 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                 <button
                   type="button"
                   onClick={() => handleStartEdit(comment)}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-zinc-500 hover:text-zinc-900"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9]"
                   title="Edit comment"
                 >
                   <Edit2 className="w-3 h-3" /> Edit
@@ -523,7 +531,7 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                 <button
                   type="button"
                   onClick={() => handleDelete(comment)}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-red-800 hover:text-red-900"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400 hover:underline"
                   title="Delete comment"
                 >
                   <Trash2 className="w-3 h-3" /> Delete
@@ -536,7 +544,7 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                     setReportingComment(comment);
                     setReportReason('');
                   }}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-red-800"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#63615C]/70 dark:text-[#9C9A93]/70 hover:text-red-700 dark:hover:text-red-400"
                   title="Report comment"
                 >
                   <Flag className="w-3 h-3" /> Report
@@ -548,27 +556,27 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
 
         {/* Reply form */}
         {replyingToId === comment.id && (
-          <div className="mt-4 pt-4 border-t border-zinc-200 space-y-2">
+          <div className="mt-4 pt-4 border-t border-[#E6E2DA] dark:border-[#272A30] space-y-2.5">
             <textarea
               rows={2}
               maxLength={COMMENT_MAX_LENGTH}
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               placeholder={`Reply to ${comment.authorName}...`}
-              className="block w-full border border-zinc-900 focus:border-red-800 focus:ring-0 sm:text-sm p-3 bg-white font-serif italic"
+              className="block w-full rounded-xl border border-[#E6E2DA] dark:border-[#272A30] focus:border-red-700 dark:focus:border-red-400 focus:ring-0 sm:text-sm p-3 bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9]"
             />
             {replyError && (
-              <p className="text-[10px] font-bold uppercase tracking-widest text-red-800">{replyError}</p>
+              <p className="text-xs font-medium text-red-700 dark:text-red-400">{replyError}</p>
             )}
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
+              <span className="text-[11px] text-[#63615C] dark:text-[#9C9A93]">
                 {replyText.length}/{COMMENT_MAX_LENGTH}
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => { setReplyingToId(null); setReplyText(''); setReplyError(''); }}
-                  className="px-3 py-1.5 border border-zinc-900 text-[10px] font-bold uppercase tracking-widest text-zinc-900 hover:bg-zinc-100"
+                  className="px-3.5 py-1.5 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-xs font-medium text-[#141413] dark:text-[#F2EFE9]"
                 >
                   Cancel
                 </button>
@@ -576,7 +584,7 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                   type="button"
                   disabled={isSubmittingReply}
                   onClick={() => handleAddReply(comment)}
-                  className="px-3 py-1.5 border border-zinc-900 text-[10px] font-bold uppercase tracking-widest text-white bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-full text-xs font-semibold text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] disabled:opacity-50"
                 >
                   {isSubmittingReply ? 'Posting...' : 'Post Reply'}
                 </button>
@@ -585,9 +593,9 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
           </div>
         )}
 
-        {/* Nested replies (1 level deep) */}
+        {/* Nested replies */}
         {replies.length > 0 && (
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-2.5">
             {replies.map(reply => renderCommentCard(reply, true))}
           </div>
         )}
@@ -596,12 +604,12 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
   };
 
   return (
-    <section className="border-t border-zinc-900 pt-16">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-        <div className="flex items-center gap-3">
-          <MessageSquare className="w-5 h-5 text-zinc-900" />
-          <h2 className="text-2xl font-black text-zinc-900 font-serif uppercase tracking-widest">
-            Comments <span className="text-base text-zinc-500">({totalCount})</span>
+    <section className="border-t border-[#E6E2DA] dark:border-[#272A30] pt-12">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div className="flex items-center gap-2.5">
+          <MessageSquare className="w-5 h-5 text-red-700 dark:text-red-400" />
+          <h2 className="text-2xl font-bold font-serif text-[#141413] dark:text-[#F2EFE9]">
+            Comments <span className="text-base font-sans font-normal text-[#63615C] dark:text-[#9C9A93]">({totalCount})</span>
           </h2>
         </div>
 
@@ -609,7 +617,7 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
           aria-label="Sort comments"
-          className="border-0 border-b-2 border-zinc-900 bg-transparent py-1.5 pr-8 text-[10px] font-bold uppercase tracking-widest text-zinc-900 focus:ring-0 focus:border-red-800"
+          className="px-3.5 py-2 rounded-full border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] text-xs font-semibold text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400"
         >
           <option value="newest">Newest</option>
           <option value="oldest">Oldest</option>
@@ -618,20 +626,20 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
       </div>
 
       {reportFeedback && (
-        <div className="mb-8 p-4 border border-zinc-900 bg-zinc-50 text-zinc-900 text-[10px] font-bold uppercase tracking-widest text-center">
+        <div className="mb-6 p-3.5 rounded-xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] text-[#141413] dark:text-[#F2EFE9] text-xs font-medium text-center">
           {reportFeedback}
         </div>
       )}
 
       {canInteract ? (
-        <form onSubmit={handleAddComment} className="mb-14">
+        <form onSubmit={handleAddComment} className="mb-10">
           <label htmlFor="comment" className="sr-only">Add a comment</label>
           <textarea
             id="comment"
             rows={4}
             maxLength={COMMENT_MAX_LENGTH}
-            className="block w-full border-zinc-900 focus:border-red-800 focus:ring-0 sm:text-sm p-4 border resize-none bg-transparent font-serif italic"
-            placeholder="Share your thoughts..."
+            className="block w-full rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] text-[#141413] dark:text-[#F2EFE9] placeholder-[#63615C] dark:placeholder-[#9C9A93] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-4 resize-none transition-colors"
+            placeholder="Share your thoughts thoughtfully..."
             value={commentText}
             onChange={(e) => {
               setCommentText(e.target.value);
@@ -640,83 +648,74 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
             disabled={isSubmitting}
           />
           {submitError && (
-            <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-red-800">
+            <p className="mt-2 text-xs font-medium text-red-700 dark:text-red-400">
               {submitError}
             </p>
           )}
           <div className="mt-3 flex items-center justify-between gap-4">
-            <span className={`text-[10px] font-bold uppercase tracking-widest ${commentText.length >= COMMENT_MAX_LENGTH ? 'text-red-800' : 'text-zinc-500'}`}>
+            <span className={`text-xs ${commentText.length >= COMMENT_MAX_LENGTH ? 'text-red-700 dark:text-red-400 font-semibold' : 'text-[#63615C] dark:text-[#9C9A93]'}`}>
               {commentText.length}/{COMMENT_MAX_LENGTH}
             </span>
             <button
               type="submit"
               disabled={isSubmitting || !commentText.trim()}
-              className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-white bg-zinc-900 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
             >
               {isSubmitting ? 'Posting...' : 'Post Comment'}
             </button>
           </div>
         </form>
       ) : userRole === 'pending' ? (
-        <div className="bg-transparent border border-zinc-900 p-8 text-center mb-14">
-          <p className="text-zinc-600 font-serif italic">
-            Your account is pending approval. You will be able to comment once an admin approves your request.
+        <div className="rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-8 text-center mb-10">
+          <p className="text-sm text-[#63615C] dark:text-[#9C9A93]">
+            Your account is pending approval. You'll be able to comment once an admin approves your request.
           </p>
         </div>
       ) : (
-        <div className="bg-transparent border border-zinc-900 p-8 text-center mb-14">
-          <p className="text-zinc-600 mb-6 font-serif italic">
-            You must be logged in to leave a comment or react to the discussion.
+        <div className="rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-8 text-center mb-10">
+          <p className="text-sm text-[#63615C] dark:text-[#9C9A93] mb-5">
+            Sign in to join the conversation and react to comments.
           </p>
           <Link
             to="/login"
-            className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-white bg-red-800 hover:bg-red-900"
+            className="inline-flex items-center px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-red-700 hover:bg-red-800 dark:bg-red-500 transition-colors"
           >
-            Log in
+            Sign in
           </Link>
         </div>
       )}
 
       {loadError && (
-        <div className="mb-8 p-4 border border-red-800 bg-red-50 text-red-800 text-xs font-bold uppercase tracking-widest">
+        <div className="mb-6 p-4 rounded-xl border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-medium">
           Failed to load comments. Please refresh the page.
         </div>
       )}
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {loading ? (
-          <p className="text-zinc-500 font-serif italic text-center py-8">Loading comments...</p>
+          <p className="text-[#63615C] dark:text-[#9C9A93] italic text-center py-8 text-sm">Loading comments...</p>
         ) : topLevelComments.length === 0 && (!article.comments || article.comments.length === 0) ? (
-          <p className="text-zinc-500 font-serif italic text-center py-8">
+          <p className="text-[#63615C] dark:text-[#9C9A93] italic text-center py-8 text-sm">
             No comments yet. Be the first to share your thoughts!
           </p>
         ) : (
           <>
             {topLevelComments.map(comment => renderCommentCard(comment))}
 
-            {/* Read-only fallback for legacy embedded comments prior to migration */}
             {article.comments && article.comments.length > 0 && (
-              <div className="space-y-4 pt-6 border-t border-dashed border-zinc-300">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+              <div className="space-y-3 pt-6 border-t border-dashed border-[#E6E2DA] dark:border-[#272A30]">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#63615C] dark:text-[#9C9A93]">
                   Earlier comments
                 </p>
                 {article.comments.map((legacy) => (
-                  <div key={legacy.id} className="bg-transparent p-6 border border-zinc-200">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-900">
-                        {legacy.author}
-                      </span>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-                        {new Date(legacy.date).toLocaleDateString('en-IN', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
+                  <div key={legacy.id} className="p-5 rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C]">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-semibold text-[#141413] dark:text-[#F2EFE9]">{legacy.author}</span>
+                      <span className="text-[11px] text-[#63615C] dark:text-[#9C9A93]">
+                        {new Date(legacy.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
                       </span>
                     </div>
-                    <p className="text-zinc-800 text-base whitespace-pre-wrap font-serif leading-relaxed">
-                      {legacy.text}
-                    </p>
+                    <p className="text-[#23221F] dark:text-[#E8E4DC] text-sm whitespace-pre-wrap leading-relaxed">{legacy.text}</p>
                   </div>
                 ))}
               </div>
@@ -727,12 +726,12 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
 
       {/* Report Modal */}
       {reportingComment && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#FAFAFA] p-8 border border-zinc-900 max-w-md w-full">
-            <h3 className="text-2xl font-black mb-3 font-serif uppercase tracking-widest">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-[#16181C] p-7 rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] max-w-md w-full shadow-2xl">
+            <h3 className="text-xl font-bold font-serif text-[#141413] dark:text-[#F2EFE9] mb-2">
               Report Comment
             </h3>
-            <p className="text-xs text-zinc-600 font-serif italic mb-4 line-clamp-2">
+            <p className="text-xs text-[#63615C] dark:text-[#9C9A93] italic mb-4 line-clamp-2">
               "{reportingComment.text}" — {reportingComment.authorName}
             </p>
             <form onSubmit={handleSubmitReport} className="space-y-4">
@@ -743,20 +742,20 @@ export default function CommentsSection({ article }: CommentsSectionProps) {
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
                 placeholder="Briefly describe why this comment should be reviewed..."
-                className="w-full border border-zinc-900 focus:border-red-800 focus:ring-0 p-3 bg-transparent font-serif italic"
+                className="w-full rounded-xl border border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 p-3 text-sm"
               />
-              <div className="flex justify-end gap-3">
+              <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => { setReportingComment(null); setReportReason(''); }}
-                  className="px-5 py-2.5 border border-zinc-900 text-xs font-bold uppercase tracking-widest text-zinc-900 hover:bg-zinc-100"
+                  className="px-4 py-2 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-xs font-semibold text-[#141413] dark:text-[#F2EFE9]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingReport || !reportReason.trim()}
-                  className="px-5 py-2.5 border border-zinc-900 text-xs font-bold uppercase tracking-widest text-white bg-red-800 hover:bg-red-900 disabled:opacity-50"
+                  className="px-5 py-2 rounded-full text-xs font-semibold text-white bg-red-700 hover:bg-red-800 dark:bg-red-500 disabled:opacity-50"
                 >
                   {isSubmittingReport ? 'Submitting...' : 'Submit Report'}
                 </button>
