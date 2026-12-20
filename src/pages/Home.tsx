@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { useArticles, calculateReadTime } from '../lib/storage';
+import { useArticles, useUserRole, calculateReadTime } from '../lib/storage';
 import { ArrowRight, Eye, Heart, MessageSquare } from 'lucide-react';
 
 export default function Home() {
   const { articles, loading } = useArticles();
+  const userRole = useUserRole();
   const publishedArticles = articles.filter(a => a.published);
   const leadArticle = publishedArticles[0];
   const sidebarArticles = publishedArticles.slice(1, 4);
@@ -203,20 +204,58 @@ export default function Home() {
         <div className="max-w-7xl mx-auto py-14 px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E05252] mb-2">
-              Call for Submissions
+              {userRole === 'admin'
+                ? 'Editorial Desk'
+                : userRole === 'writer'
+                ? 'Contributor Desk'
+                : userRole === 'pending'
+                ? 'Account Status'
+                : 'Call for Submissions'}
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold font-serif tracking-tight">
-              Have something worth questioning?
+              {userRole === 'admin'
+                ? 'Manage the publication.'
+                : userRole === 'writer'
+                ? 'Ready to write your next essay?'
+                : userRole === 'pending'
+                ? 'Your request is under review.'
+                : 'Have something worth questioning?'}
             </h2>
             <p className="mt-2 font-serif italic text-[#B8B3A7]">
-              Sign in as a reader, join the discussion, or apply to publish your essay.
+              {userRole === 'admin'
+                ? 'Review pending essays, readers, writer applications, and flagged comments.'
+                : userRole === 'writer'
+                ? 'Open the Writer Studio to draft, revise, and submit essays for review.'
+                : userRole === 'reader'
+                ? 'Apply to become a writer and share your essays with our readership.'
+                : userRole === 'pending'
+                ? 'Browse published essays while our editors review your access request.'
+                : 'Sign in as a reader, join the discussion, or apply to publish your essay.'}
             </p>
           </div>
           <Link
-            to="/login"
+            to={
+              userRole === 'admin'
+                ? '/admin'
+                : userRole === 'writer'
+                ? '/writer'
+                : userRole === 'reader'
+                ? '/reader'
+                : userRole === 'pending'
+                ? '/articles'
+                : '/login'
+            }
             className="inline-flex items-center justify-center px-8 py-3.5 border border-white text-xs font-bold uppercase tracking-[0.18em] text-[#161513] bg-white hover:bg-[#FAF8F5] transition-colors shrink-0"
           >
-            Join Voices Rising
+            {userRole === 'admin'
+              ? 'Open Admin Dashboard'
+              : userRole === 'writer'
+              ? 'Open Writer Studio'
+              : userRole === 'reader'
+              ? 'Apply to Write'
+              : userRole === 'pending'
+              ? 'Browse Articles'
+              : 'Join Voices Rising'}
           </Link>
         </div>
       </section>
