@@ -20,15 +20,13 @@ service cloud.firestore {
              exists(/databases/$(database)/documents/readers/$(request.auth.token.email.lower())) &&
              get(/databases/$(database)/documents/readers/$(request.auth.token.email.lower())).data.role == 'writer';
     }
-    
-    function isAuthorized() {
-      return isAdmin() || isReader() || isWriter();
-    }
 
     match /articles/{articleId} {
-      // Allow read if article is published, or if user is authorized (admin/reader/writer)
-      // Note: In the UI, readers only query published articles. Writers query published + their own.
-      allow read: if resource.data.published == true || resource.data.status == 'published' || isAuthorized();
+      // Allow read if article is published, if user is admin, or if user is the article's author
+      allow read: if resource.data.published == true ||
+                     resource.data.status == 'published' ||
+                     isAdmin() ||
+                     (isAuthenticated() && resource.data.authorEmail == request.auth.token.email.lower());
       
       // Admin can create anything. Writers can create if they set themselves as author and status is draft.
       allow create: if isAdmin() || (
@@ -45,16 +43,34 @@ service cloud.firestore {
         resource.data.status != 'published' && resource.data.status != 'pending'
       );
       
-      // Admin can update anything. 
-      // Readers can update comments, likedBy, and views.
-      // Anyone can increment views.
-      // Writers can update their own articles if they are not published, or if they are just editing content of a published article.
+      // Admin can update anything.
+      // Anyone can atomically increment views by 1.
+      // Readers/writers can increment/decrement commentCount by 1 when adding/deleting a comment.
+      // Readers/writers can only add or remove their own email from likedBy.
+      // Readers/writers can only append a new comment without deleting or modifying existing ones (legacy).
+      // Writers can update their own articles if they are not published, or edit content of a published article.
       allow update: if isAdmin() || (
-        isReader() && 
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments', 'likedBy', 'views'])
-      ) || (
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views']) &&
         request.resource.data.views == (resource.data.get('views', 0) + 1)
+      ) || (
+        (isAdmin() || isReader()) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount']) &&
+        (
+          request.resource.data.commentCount == (resource.data.get('commentCount', 0) + 1) ||
+          request.resource.data.commentCount == (resource.data.get('commentCount', 0) - 1)
+        )
+      ) || (
+        isReader() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy']) &&
+        request.resource.data.likedBy is list &&
+        request.resource.data.likedBy.toSet().difference(resource.data.get('likedBy', []).toSet()).hasOnly([request.auth.token.email.lower()]) &&
+        resource.data.get('likedBy', []).toSet().difference(request.resource.data.likedBy.toSet()).hasOnly([request.auth.token.email.lower()])
+      ) || (
+        isReader() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments']) &&
+        request.resource.data.comments is list &&
+        request.resource.data.comments.size() == resource.data.get('comments', []).size() + 1 &&
+        request.resource.data.comments.hasAll(resource.data.get('comments', []))
       ) || (
         isWriter() && 
         resource.data.authorEmail == request.auth.token.email.lower() &&
@@ -66,6 +82,50 @@ service cloud.firestore {
           (resource.data.status == 'published' && request.resource.data.status == 'published' && request.resource.data.published == resource.data.published)
         )
       );
+
+      match /comments/{commentId} {
+        allow read: if isAdmin() ||
+                       get(/databases/$(database)/documents/articles/$(articleId)).data.published == true ||
+                       get(/databases/$(database)/documents/articles/$(articleId)).data.status == 'published' ||
+                       (isAuthenticated() && get(/databases/$(database)/documents/articles/$(articleId)).data.authorEmail == request.auth.token.email.lower());
+
+        allow create: if isAdmin() || (
+                         isReader() &&
+                         request.resource.data.authorEmail == request.auth.token.email.lower() &&
+                         request.resource.data.text is string &&
+                         request.resource.data.text.size() > 0 &&
+                         request.resource.data.text.size() <= 1500 &&
+                         request.resource.data.deleted == false &&
+                         request.resource.data.isPinned == false
+                       );
+
+        allow update: if isAdmin() || (
+          isAuthenticated() &&
+          resource.data.authorEmail == request.auth.token.email.lower() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'updatedAt']) &&
+          request.resource.data.text is string &&
+          request.resource.data.text.size() > 0 &&
+          request.resource.data.text.size() <= 1500
+        ) || (
+          isAuthenticated() &&
+          resource.data.authorEmail == request.auth.token.email.lower() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted', 'text', 'updatedAt']) &&
+          request.resource.data.deleted == true
+        ) || (
+          (isAdmin() || isReader()) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+        ) || (
+          isAuthenticated() &&
+          get(/databases/$(database)/documents/articles/$(articleId)).data.authorEmail == request.auth.token.email.lower() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isPinned']) &&
+          request.resource.data.isPinned is bool
+        );
+
+        allow delete: if isAdmin() || (
+          isAuthenticated() &&
+          resource.data.authorEmail == request.auth.token.email.lower()
+        );
+      }
     }
     
     match /readers/{readerEmail} {
@@ -76,20 +136,47 @@ service cloud.firestore {
     }
 
     match /access_requests/{email} {
-      // Admin can read, update, and delete requests
-      allow read, update, delete: if isAdmin();
+      // Admin can read, create, update, and delete requests
+      allow read, write: if isAdmin();
       // Any authenticated user can read and create a request for themselves
       allow read, create: if isAuthenticated() && request.auth.token.email.lower() == email;
+    }
+
+    match /writer_applications/{email} {
+      // Admin can read, create, update, and delete applications
+      allow read, write: if isAdmin();
+      // Users can read their own application
+      allow read: if isAuthenticated() && request.auth.token.email.lower() == email;
+      // Approved readers can submit a pending application for themselves
+      allow create: if isReader() &&
+                    request.auth.token.email.lower() == email &&
+                    request.resource.data.email == request.auth.token.email.lower() &&
+                    request.resource.data.status == 'pending';
+    }
+
+    match /comment_reports/{reportId} {
+      allow read, write: if isAdmin();
+      allow create: if (isAdmin() || isReader()) &&
+                       request.resource.data.reporterEmail == request.auth.token.email.lower() &&
+                       request.resource.data.status == 'pending' &&
+                       request.resource.data.reason is string &&
+                       request.resource.data.reason.size() > 0 &&
+                       request.resource.data.reason.size() <= 500;
     }
 
     match /notifications/{notificationId} {
       // Admin can create/read/update/delete
       allow read, write: if isAdmin();
-      // Users can read and update (mark as read) their own notifications
+      // Approved readers/writers can send comment/reply notifications
+      allow create: if isReader() &&
+                       request.resource.data.type in ['comment', 'reply'] &&
+                       request.resource.data.read == false;
+      // Users can read and mark their own notifications as read (only the 'read' field)
       allow read: if isAuthenticated() && resource.data.userEmail == request.auth.token.email.lower();
-      allow update: if isAuthenticated() && 
+      allow update: if isAuthenticated() &&
                     resource.data.userEmail == request.auth.token.email.lower() &&
-                    request.resource.data.userEmail == request.auth.token.email.lower();
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+                    request.resource.data.read is bool;
     }
   }
 }

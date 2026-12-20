@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useArticles, calculateReadTime } from '../lib/storage';
-import { ArrowRight, BookOpen, Eye, Heart } from 'lucide-react';
-import { auth } from '../lib/firebase';
+import { ArrowRight, BookOpen, Eye, Heart, MessageSquare } from 'lucide-react';
 
 export default function Home() {
   const { articles, loading } = useArticles();
@@ -90,6 +89,10 @@ export default function Home() {
                       <div className="flex items-center gap-1.5" title="Likes">
                         <Heart className="h-4 w-4" />
                         <span className="font-bold">{article.likedBy?.length || 0}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5" title="Comments">
+                        <MessageSquare className="h-4 w-4" />
+                        <span className="font-bold">{(article.commentCount || 0) + (article.comments?.length || 0)}</span>
                       </div>
                     </div>
                   </div>

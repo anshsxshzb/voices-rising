@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { collection, onSnapshot, doc, setDoc, deleteDoc, updateDoc, query, orderBy, where } from 'firebase/firestore';
+import { collection, onSnapshot, doc, setDoc, addDoc, deleteDoc, updateDoc, query, orderBy, where, increment, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { db, auth } from './firebase';
 
-enum OperationType {
+export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',
   DELETE = 'delete',
@@ -30,7 +31,7 @@ interface FirestoreErrorInfo {
   }
 }
 
-function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
@@ -53,11 +54,46 @@ function handleFirestoreError(error: unknown, operationType: OperationType, path
   throw new Error(JSON.stringify(errInfo));
 }
 
+export const COMMENT_REACTION_EMOJIS = ['❤️', '👏', '🤔'] as const;
+export type CommentReactionEmoji = typeof COMMENT_REACTION_EMOJIS[number];
+export const COMMENT_MAX_LENGTH = 1500;
+
 export interface Comment {
   id: string;
   author: string;
   text: string;
   date: string;
+}
+
+export interface ArticleComment {
+  id: string;
+  articleId: string;
+  parentId: string | null;
+  authorName: string;
+  authorEmail: string;
+  authorPhotoURL?: string;
+  authorRole?: 'reader' | 'writer' | 'admin';
+  text: string;
+  createdAt: string;
+  updatedAt?: string;
+  reactions?: Partial<Record<CommentReactionEmoji, string[]>>;
+  deleted?: boolean;
+  isPinned?: boolean;
+}
+
+export interface CommentReport {
+  id: string;
+  articleId: string;
+  articleTitle?: string;
+  commentId: string;
+  commentText: string;
+  commentAuthorName: string;
+  commentAuthorEmail?: string;
+  reporterEmail: string;
+  reporterName: string;
+  reason: string;
+  createdAt: string;
+  status: 'pending' | 'resolved' | 'dismissed';
 }
 
 export interface Article {
@@ -72,6 +108,7 @@ export interface Article {
   status?: 'draft' | 'pending' | 'published' | 'rejected';
   rejectionReason?: string;
   comments?: Comment[];
+  commentCount?: number;
   views?: number;
   likedBy?: string[];
   tags?: string[];
@@ -90,7 +127,7 @@ export interface AppNotification {
   id: string;
   userEmail: string;
   message: string;
-  type?: 'approved' | 'rejected' | 'info';
+  type?: 'approved' | 'rejected' | 'info' | 'comment' | 'reply';
   articleId?: string;
   read: boolean;
   createdAt: string;
@@ -115,6 +152,19 @@ export interface WriterApplication {
   status: 'pending' | 'approved' | 'rejected';
 }
 
+export function useAuthUser() {
+  const [user, setUser] = useState<User | null>(auth.currentUser);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+    });
+    return unsubscribe;
+  }, []);
+
+  return user;
+}
+
 export function useUserRole() {
   const [role, setRole] = useState<string | null>(localStorage.getItem('userRole'));
 
@@ -129,16 +179,22 @@ export function useUserRole() {
   return role;
 }
 
-export function useArticles() {
+export function useArticles(enabled: boolean = true) {
   const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
   const [fatalError, setFatalError] = useState<Error | null>(null);
   const userRole = useUserRole();
+  const currentUser = useAuthUser();
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
+
     let q;
-    const isAdmin = auth.currentUser && auth.currentUser.email?.toLowerCase() === 'anshsxshzb@gmail.com';
+    const isAdmin = currentUser && currentUser.email?.toLowerCase() === 'anshsxshzb@gmail.com';
     
     if (isAdmin) {
       q = query(collection(db, 'articles'), orderBy('date', 'desc'));
@@ -170,7 +226,7 @@ export function useArticles() {
     });
 
     return unsubscribe;
-  }, [auth.currentUser?.uid, userRole]);
+  }, [currentUser?.uid, currentUser?.email, userRole, enabled]);
 
   if (fatalError) {
     throw fatalError;
@@ -183,9 +239,10 @@ export function useWriterArticles() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const currentUser = useAuthUser();
 
   useEffect(() => {
-    if (!auth.currentUser) {
+    if (!currentUser?.email) {
       setArticles([]);
       setLoading(false);
       return;
@@ -194,7 +251,7 @@ export function useWriterArticles() {
     // Writers fetch their own articles
     const q = query(
       collection(db, 'articles'), 
-      where('authorEmail', '==', auth.currentUser.email?.toLowerCase()),
+      where('authorEmail', '==', currentUser.email.toLowerCase()),
       orderBy('date', 'desc')
     );
 
@@ -214,7 +271,7 @@ export function useWriterArticles() {
     });
 
     return unsubscribe;
-  }, [auth.currentUser?.uid]);
+  }, [currentUser?.uid, currentUser?.email]);
 
   return { articles, loading, error };
 }
@@ -223,9 +280,10 @@ export function useReaders() {
   const [readers, setReaders] = useState<ReaderAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [fatalError, setFatalError] = useState<Error | null>(null);
+  const currentUser = useAuthUser();
 
   useEffect(() => {
-    if (!auth.currentUser || auth.currentUser.email?.toLowerCase() !== 'anshsxshzb@gmail.com') {
+    if (!currentUser || currentUser.email?.toLowerCase() !== 'anshsxshzb@gmail.com') {
       setReaders([]);
       setLoading(false);
       return;
@@ -251,7 +309,7 @@ export function useReaders() {
     });
 
     return unsubscribe;
-  }, [auth.currentUser]);
+  }, [currentUser?.uid, currentUser?.email]);
 
   if (fatalError) {
     throw fatalError;
@@ -264,9 +322,10 @@ export function useAccessRequests() {
   const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [fatalError, setFatalError] = useState<Error | null>(null);
+  const currentUser = useAuthUser();
 
   useEffect(() => {
-    if (!auth.currentUser || auth.currentUser.email?.toLowerCase() !== 'anshsxshzb@gmail.com') {
+    if (!currentUser || currentUser.email?.toLowerCase() !== 'anshsxshzb@gmail.com') {
       setRequests([]);
       setLoading(false);
       return;
@@ -292,7 +351,7 @@ export function useAccessRequests() {
     });
 
     return unsubscribe;
-  }, [auth.currentUser]);
+  }, [currentUser?.uid, currentUser?.email]);
 
   if (fatalError) {
     throw fatalError;
@@ -305,9 +364,10 @@ export function useWriterApplications() {
   const [applications, setApplications] = useState<WriterApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [fatalError, setFatalError] = useState<Error | null>(null);
+  const currentUser = useAuthUser();
 
   useEffect(() => {
-    if (!auth.currentUser) {
+    if (!currentUser || currentUser.email?.toLowerCase() !== 'anshsxshzb@gmail.com') {
       setApplications([]);
       setLoading(false);
       return;
@@ -333,7 +393,7 @@ export function useWriterApplications() {
     });
 
     return unsubscribe;
-  }, [auth.currentUser]);
+  }, [currentUser?.uid, currentUser?.email]);
 
   if (fatalError) {
     throw fatalError;
@@ -346,15 +406,16 @@ export function useMyWriterApplication() {
   const [application, setApplication] = useState<WriterApplication | null>(null);
   const [loading, setLoading] = useState(true);
   const [fatalError, setFatalError] = useState<Error | null>(null);
+  const currentUser = useAuthUser();
 
   useEffect(() => {
-    if (!auth.currentUser || !auth.currentUser.email) {
+    if (!currentUser?.email) {
       setApplication(null);
       setLoading(false);
       return;
     }
 
-    const email = auth.currentUser.email.toLowerCase();
+    const email = currentUser.email.toLowerCase();
     const unsubscribe = onSnapshot(doc(db, 'writer_applications', email), (docSnap) => {
       if (docSnap.exists()) {
         setApplication({ id: docSnap.id, ...docSnap.data() } as WriterApplication);
@@ -378,7 +439,7 @@ export function useMyWriterApplication() {
     });
 
     return unsubscribe;
-  }, [auth.currentUser]);
+  }, [currentUser?.uid, currentUser?.email]);
 
   if (fatalError) {
     throw fatalError;
@@ -397,9 +458,8 @@ export const calculateReadTime = (content?: string): number => {
 
 export const addArticle = async (article: Omit<Article, 'id'>) => {
   try {
-    const newId = Date.now().toString();
     const status = article.status || (article.published ? 'published' : 'draft');
-    await setDoc(doc(db, 'articles', newId), { ...article, status, comments: [], views: 0, likedBy: [] });
+    await addDoc(collection(db, 'articles'), { ...article, status, comments: [], views: 0, likedBy: [] });
   } catch (err: any) {
     if (err.message?.includes('Missing or insufficient permissions')) {
       handleFirestoreError(err, OperationType.CREATE, 'articles');
@@ -410,7 +470,8 @@ export const addArticle = async (article: Omit<Article, 'id'>) => {
 
 export const updateArticle = async (id: string, updatedData: Partial<Article>) => {
   try {
-    await updateDoc(doc(db, 'articles', id), updatedData);
+    const { id: _id, ...dataWithoutId } = updatedData;
+    await updateDoc(doc(db, 'articles', id), dataWithoutId);
   } catch (err: any) {
     if (err.message?.includes('Missing or insufficient permissions')) {
       handleFirestoreError(err, OperationType.UPDATE, `articles/${id}`);
@@ -434,7 +495,7 @@ export const addComment = async (articleId: string, comment: Omit<Comment, 'id' 
   try {
     const newComment = {
       ...comment,
-      id: Date.now().toString(),
+      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
       date: new Date().toISOString()
     };
     await updateDoc(doc(db, 'articles', articleId), {
@@ -448,10 +509,10 @@ export const addComment = async (articleId: string, comment: Omit<Comment, 'id' 
   }
 };
 
-export const incrementViewCount = async (articleId: string, currentViews: number = 0) => {
+export const incrementViewCount = async (articleId: string) => {
   try {
     await updateDoc(doc(db, 'articles', articleId), {
-      views: currentViews + 1
+      views: increment(1)
     });
   } catch (err: any) {
     if (err.message?.includes('Missing or insufficient permissions')) {
@@ -463,13 +524,11 @@ export const incrementViewCount = async (articleId: string, currentViews: number
 
 export const toggleLike = async (articleId: string, userEmail: string, currentLikedBy: string[] = []) => {
   try {
-    const hasLiked = currentLikedBy.includes(userEmail);
-    const newLikedBy = hasLiked 
-      ? currentLikedBy.filter(email => email !== userEmail)
-      : [...currentLikedBy, userEmail];
+    const normalizedEmail = userEmail.toLowerCase();
+    const hasLiked = currentLikedBy.some(email => email.toLowerCase() === normalizedEmail);
       
     await updateDoc(doc(db, 'articles', articleId), {
-      likedBy: newLikedBy
+      likedBy: hasLiked ? arrayRemove(normalizedEmail) : arrayUnion(normalizedEmail)
     });
   } catch (err: any) {
     if (err.message?.includes('Missing or insufficient permissions')) {
@@ -569,8 +628,7 @@ export const denyAccessRequest = async (email: string) => {
 
 export const addNotification = async (notification: Omit<AppNotification, 'id'>) => {
   try {
-    const newId = Date.now().toString();
-    await setDoc(doc(db, 'notifications', newId), notification);
+    await addDoc(collection(db, 'notifications'), notification);
   } catch (err: any) {
     if (err.message?.includes('Missing or insufficient permissions')) {
       handleFirestoreError(err, OperationType.CREATE, 'notifications');
@@ -590,18 +648,248 @@ export const markNotificationRead = async (id: string) => {
   }
 };
 
+export function useArticleComments(articleId: string | undefined) {
+  const [comments, setComments] = useState<ArticleComment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!articleId) {
+      setComments([]);
+      setLoading(false);
+      return;
+    }
+
+    const q = query(
+      collection(db, 'articles', articleId, 'comments'),
+      orderBy('createdAt', 'asc')
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map(d => ({
+        id: d.id,
+        ...d.data(),
+      } as ArticleComment));
+      setComments(data);
+      setLoading(false);
+      setError(null);
+    }, (err) => {
+      if (err.message?.includes('Missing or insufficient permissions')) {
+        if (sessionStorage.getItem('isLoggingOut') === 'true') {
+          setLoading(false);
+          return;
+        }
+      }
+      console.error('Error fetching comments:', err);
+      setError(err.message);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, [articleId]);
+
+  return { comments, loading, error };
+}
+
+export function useCommentReports() {
+  const [reports, setReports] = useState<CommentReport[]>([]);
+  const [loading, setLoading] = useState(true);
+  const currentUser = useAuthUser();
+
+  useEffect(() => {
+    if (!currentUser || currentUser.email?.toLowerCase() !== 'anshsxshzb@gmail.com') {
+      setReports([]);
+      setLoading(false);
+      return;
+    }
+
+    const q = query(collection(db, 'comment_reports'), orderBy('createdAt', 'desc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as CommentReport));
+      setReports(data);
+      setLoading(false);
+    }, (err) => {
+      if (err.message?.includes('Missing or insufficient permissions')) {
+        if (sessionStorage.getItem('isLoggingOut') === 'true' || !auth.currentUser) {
+          setLoading(false);
+          return;
+        }
+      }
+      console.error('Error fetching comment reports:', err);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, [currentUser?.uid, currentUser?.email]);
+
+  return { reports, loading };
+}
+
+export const addArticleComment = async (
+  articleId: string,
+  payload: {
+    parentId: string | null;
+    authorName: string;
+    authorEmail: string;
+    authorPhotoURL?: string;
+    authorRole?: 'reader' | 'writer' | 'admin';
+    text: string;
+  }
+): Promise<string> => {
+  try {
+    const docData: Record<string, any> = {
+      articleId,
+      parentId: payload.parentId,
+      authorName: payload.authorName,
+      authorEmail: payload.authorEmail.toLowerCase(),
+      authorRole: payload.authorRole || 'reader',
+      text: payload.text.trim(),
+      createdAt: new Date().toISOString(),
+      reactions: {},
+      deleted: false,
+      isPinned: false,
+    };
+    if (payload.authorPhotoURL) {
+      docData.authorPhotoURL = payload.authorPhotoURL;
+    }
+    const ref = await addDoc(collection(db, 'articles', articleId, 'comments'), docData);
+    updateDoc(doc(db, 'articles', articleId), { commentCount: increment(1) }).catch(console.error);
+    return ref.id;
+  } catch (err: any) {
+    if (err.message?.includes('Missing or insufficient permissions')) {
+      handleFirestoreError(err, OperationType.CREATE, `articles/${articleId}/comments`);
+    }
+    throw err;
+  }
+};
+
+export const editArticleComment = async (articleId: string, commentId: string, text: string) => {
+  try {
+    await updateDoc(doc(db, 'articles', articleId, 'comments', commentId), {
+      text: text.trim(),
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    if (err.message?.includes('Missing or insufficient permissions')) {
+      handleFirestoreError(err, OperationType.UPDATE, `articles/${articleId}/comments/${commentId}`);
+    }
+    throw err;
+  }
+};
+
+export const deleteArticleComment = async (
+  articleId: string,
+  commentId: string,
+  hasReplies: boolean
+) => {
+  try {
+    if (hasReplies) {
+      await updateDoc(doc(db, 'articles', articleId, 'comments', commentId), {
+        deleted: true,
+        text: '',
+        updatedAt: new Date().toISOString(),
+      });
+    } else {
+      await deleteDoc(doc(db, 'articles', articleId, 'comments', commentId));
+      updateDoc(doc(db, 'articles', articleId), { commentCount: increment(-1) }).catch(console.error);
+    }
+  } catch (err: any) {
+    if (err.message?.includes('Missing or insufficient permissions')) {
+      handleFirestoreError(err, OperationType.DELETE, `articles/${articleId}/comments/${commentId}`);
+    }
+    throw err;
+  }
+};
+
+export const toggleCommentReaction = async (
+  articleId: string,
+  commentId: string,
+  emoji: CommentReactionEmoji,
+  userEmail: string,
+  currentUsers: string[] = []
+) => {
+  try {
+    const normalizedEmail = userEmail.toLowerCase();
+    const hasReacted = currentUsers.some(e => e.toLowerCase() === normalizedEmail);
+    await updateDoc(doc(db, 'articles', articleId, 'comments', commentId), {
+      [`reactions.${emoji}`]: hasReacted ? arrayRemove(normalizedEmail) : arrayUnion(normalizedEmail),
+    });
+  } catch (err: any) {
+    if (err.message?.includes('Missing or insufficient permissions')) {
+      handleFirestoreError(err, OperationType.UPDATE, `articles/${articleId}/comments/${commentId}`);
+    }
+    throw err;
+  }
+};
+
+export const togglePinComment = async (
+  articleId: string,
+  commentId: string,
+  isPinned: boolean
+) => {
+  try {
+    await updateDoc(doc(db, 'articles', articleId, 'comments', commentId), {
+      isPinned,
+    });
+  } catch (err: any) {
+    if (err.message?.includes('Missing or insufficient permissions')) {
+      handleFirestoreError(err, OperationType.UPDATE, `articles/${articleId}/comments/${commentId}`);
+    }
+    throw err;
+  }
+};
+
+export const submitCommentReport = async (report: Omit<CommentReport, 'id' | 'createdAt' | 'status'>) => {
+  try {
+    await addDoc(collection(db, 'comment_reports'), {
+      ...report,
+      reporterEmail: report.reporterEmail.toLowerCase(),
+      createdAt: new Date().toISOString(),
+      status: 'pending',
+    });
+  } catch (err: any) {
+    if (err.message?.includes('Missing or insufficient permissions')) {
+      handleFirestoreError(err, OperationType.CREATE, 'comment_reports');
+    }
+    throw err;
+  }
+};
+
+export const updateCommentReportStatus = async (reportId: string, status: 'resolved' | 'dismissed') => {
+  try {
+    await updateDoc(doc(db, 'comment_reports', reportId), { status });
+  } catch (err: any) {
+    if (err.message?.includes('Missing or insufficient permissions')) {
+      handleFirestoreError(err, OperationType.UPDATE, `comment_reports/${reportId}`);
+    }
+    throw err;
+  }
+};
+
+export const deleteCommentReport = async (reportId: string) => {
+  try {
+    await deleteDoc(doc(db, 'comment_reports', reportId));
+  } catch (err: any) {
+    if (err.message?.includes('Missing or insufficient permissions')) {
+      handleFirestoreError(err, OperationType.DELETE, `comment_reports/${reportId}`);
+    }
+    throw err;
+  }
+};
+
 export function useNotifications() {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const currentUser = useAuthUser();
   
   useEffect(() => {
-    if (!auth.currentUser) {
+    if (!currentUser?.email) {
       setNotifications([]);
       return;
     }
 
     const q = query(
       collection(db, 'notifications'), 
-      where('userEmail', '==', auth.currentUser.email?.toLowerCase()),
+      where('userEmail', '==', currentUser.email.toLowerCase()),
       orderBy('createdAt', 'desc')
     );
 
@@ -618,7 +906,7 @@ export function useNotifications() {
     });
 
     return unsubscribe;
-  }, [auth.currentUser?.uid]);
+  }, [currentUser?.uid, currentUser?.email]);
 
   return notifications;
 }

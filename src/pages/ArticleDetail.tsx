@@ -1,20 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useArticles, addComment, Article, useUserRole, incrementViewCount, toggleLike, calculateReadTime } from '../lib/storage';
-import { Calendar, User, Share2, Code, MessageSquare, ArrowLeft, Eye, Heart } from 'lucide-react';
+import { useArticles, Article, useUserRole, incrementViewCount, toggleLike, calculateReadTime } from '../lib/storage';
+import { Calendar, User, Share2, Code, ArrowLeft, Eye, Heart } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import CommentsSection from '../components/CommentsSection';
 
 export default function ArticleDetail() {
   const { id } = useParams<{ id: string }>();
   const { articles, loading } = useArticles();
   const [article, setArticle] = useState<Article | null>(null);
-  const [commentText, setCommentText] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
   
   const userRole = useUserRole();
-  const username = localStorage.getItem('username') || 'Anonymous User';
 
   useEffect(() => {
     if (id && articles.length > 0) {
@@ -27,7 +26,7 @@ export default function ArticleDetail() {
     if (id && article && !loading) {
       const viewedArticles = JSON.parse(localStorage.getItem('viewedArticles') || '[]');
       if (!viewedArticles.includes(id)) {
-        incrementViewCount(id, article.views || 0).catch(console.error);
+        incrementViewCount(id).catch(console.error);
         viewedArticles.push(id);
         localStorage.setItem('viewedArticles', JSON.stringify(viewedArticles));
       }
@@ -81,30 +80,19 @@ export default function ArticleDetail() {
     setTimeout(() => setCopyMessage(''), 3000);
   };
 
-  const handleAddComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!commentText.trim() || !id) return;
-    
-    await addComment(id, {
-      author: username,
-      text: commentText.trim()
-    }, article.comments);
-    
-    setCommentText('');
-  };
-
   const handleLike = async () => {
     if (!userRole || userRole === 'pending') {
       alert('You must be an approved reader to like articles.');
       return;
     }
-    const userEmail = auth.currentUser?.email;
+    const userEmail = auth.currentUser?.email?.toLowerCase();
     if (!userEmail || !id) return;
     
     await toggleLike(id, userEmail, article.likedBy || []);
   };
 
-  const hasLiked = auth.currentUser?.email ? (article.likedBy || []).includes(auth.currentUser.email) : false;
+  const currentUserEmail = auth.currentUser?.email?.toLowerCase();
+  const hasLiked = currentUserEmail ? (article.likedBy || []).some(email => email.toLowerCase() === currentUserEmail) : false;
 
   return (
     <div className="bg-[#FAFAFA] min-h-screen py-16 sm:py-24">
@@ -184,64 +172,7 @@ export default function ArticleDetail() {
         </article>
 
         {/* Comments Section */}
-        <section className="border-t border-zinc-900 pt-16">
-          <div className="flex items-center gap-3 mb-12">
-            <MessageSquare className="w-5 h-5 text-zinc-900" />
-            <h2 className="text-2xl font-black text-zinc-900 font-serif uppercase tracking-widest">Comments</h2>
-          </div>
-
-          {(userRole === 'admin' || userRole === 'reader') ? (
-            <form onSubmit={handleAddComment} className="mb-16">
-              <label htmlFor="comment" className="sr-only">Add a comment</label>
-              <textarea
-                id="comment"
-                rows={4}
-                className="block w-full border-zinc-900 focus:border-red-800 focus:ring-0 sm:text-sm p-4 border resize-none bg-transparent font-serif italic"
-                placeholder="Share your thoughts..."
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                required
-              />
-              <div className="mt-4 flex justify-end">
-                <button
-                  type="submit"
-                  className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-white bg-zinc-900 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900"
-                >
-                  Post Comment
-                </button>
-              </div>
-            </form>
-          ) : userRole === 'pending' ? (
-            <div className="bg-transparent border border-zinc-900 p-8 text-center mb-16">
-              <p className="text-zinc-600 font-serif italic">Your account is pending approval. You will be able to comment once an admin approves your request.</p>
-            </div>
-          ) : (
-            <div className="bg-transparent border border-zinc-900 p-8 text-center mb-16">
-              <p className="text-zinc-600 mb-6 font-serif italic">You must be logged in to leave a comment or share this article.</p>
-              <Link to="/login" className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-white bg-red-800 hover:bg-red-900">
-                Log in
-              </Link>
-            </div>
-          )}
-
-          <div className="space-y-8">
-            {(!article.comments || article.comments.length === 0) ? (
-              <p className="text-zinc-500 font-serif italic text-center py-8">No comments yet. Be the first to share your thoughts!</p>
-            ) : (
-              article.comments.map((comment) => (
-                <div key={comment.id} className="bg-transparent p-6 border border-zinc-200">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-900">{comment.author}</span>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-                      {new Date(comment.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
-                    </span>
-                  </div>
-                  <p className="text-zinc-800 text-base whitespace-pre-wrap font-serif leading-relaxed">{comment.text}</p>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
+        <CommentsSection article={article} />
       </div>
     </div>
   );

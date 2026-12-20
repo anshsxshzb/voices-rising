@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useArticles, useReaders, useAccessRequests, useWriterApplications, addArticle, updateArticle, deleteArticle, Article, addReader, deleteReader, deleteAccessRequest, denyAccessRequest, updateReaderRole, addNotification, updateWriterApplicationStatus } from '../lib/storage';
-import { Edit2, Trash2, Plus, Check, X, Users, FileText, Bell, AlertCircle } from 'lucide-react';
+import { useArticles, useReaders, useAccessRequests, useWriterApplications, useCommentReports, addArticle, updateArticle, deleteArticle, deleteArticleComment, updateCommentReportStatus, deleteCommentReport, Article, CommentReport, addReader, deleteReader, deleteAccessRequest, denyAccessRequest, updateReaderRole, addNotification, updateWriterApplicationStatus, calculateReadTime } from '../lib/storage';
+import { Edit2, Trash2, Plus, Check, X, Users, FileText, Bell, Flag } from 'lucide-react';
 import SimpleMdeEditor from "react-simplemde-editor";
 import "easymde/dist/easymde.min.css";
 
 export default function Admin() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'articles' | 'readers' | 'requests' | 'writer_applications'>('articles');
+  const [activeTab, setActiveTab] = useState<'articles' | 'readers' | 'requests' | 'writer_applications' | 'reports'>('articles');
   const [articleFilter, setArticleFilter] = useState<'all' | 'published' | 'pending' | 'draft' | 'rejected'>('all');
   const [readerSearch, setReaderSearch] = useState('');
   
@@ -15,6 +15,7 @@ export default function Admin() {
   const { articles, loading: articlesLoading } = useArticles();
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<Article>>({});
+  const [tagsInput, setTagsInput] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [rejectingArticleId, setRejectingArticleId] = useState<string | null>(null);
@@ -28,6 +29,7 @@ export default function Admin() {
   // Requests State
   const { requests, loading: requestsLoading } = useAccessRequests();
   const { applications: writerApplications, loading: writerApplicationsLoading } = useWriterApplications();
+  const { reports: commentReports, loading: reportsLoading } = useCommentReports();
 
   useEffect(() => {
     const role = localStorage.getItem('userRole');
@@ -45,12 +47,19 @@ export default function Admin() {
   const handleEdit = (article: Article) => {
     setIsEditing(article.id);
     setEditForm(article);
+    setTagsInput(article.tags?.join(', ') || '');
   };
 
   const handleSave = async () => {
     if (isEditing) {
-      await updateArticle(isEditing, editForm);
+      const { id: _id, ...updateData } = editForm;
+      updateData.tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
+      if (updateData.content) {
+        updateData.readTime = calculateReadTime(updateData.content);
+      }
+      await updateArticle(isEditing, updateData);
       setIsEditing(null);
+      setTagsInput('');
     }
   };
 
@@ -63,6 +72,8 @@ export default function Admin() {
   const handleAdd = async () => {
     if (editForm.title && editForm.content && editForm.author) {
       const isPublished = editForm.published || false;
+      const tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
+      const readTime = calculateReadTime(editForm.content);
       await addArticle({
         title: editForm.title || '',
         content: editForm.content || '',
@@ -71,9 +82,12 @@ export default function Admin() {
         preview: editForm.preview || editForm.content?.substring(0, 150) + '...',
         published: isPublished,
         status: isPublished ? 'published' : 'draft',
+        tags,
+        readTime,
       });
       setIsAdding(false);
       setEditForm({});
+      setTagsInput('');
     } else {
       alert('Please fill in title, author, and content.');
     }
@@ -192,6 +206,36 @@ export default function Admin() {
     }
   };
 
+  const handleDismissReport = async (reportId: string) => {
+    try {
+      await updateCommentReportStatus(reportId, 'dismissed');
+    } catch (err) {
+      console.error('Failed to dismiss report:', err);
+      alert('Failed to dismiss report.');
+    }
+  };
+
+  const handleDeleteReportedComment = async (report: CommentReport) => {
+    if (!window.confirm('Delete this reported comment?')) return;
+    try {
+      // Soft-delete so any thread replies stay intact
+      await deleteArticleComment(report.articleId, report.commentId, true);
+      await updateCommentReportStatus(report.id, 'resolved');
+    } catch (err) {
+      console.error('Failed to remove reported comment:', err);
+      alert('Failed to remove reported comment.');
+    }
+  };
+
+  const handleRemoveReportEntry = async (reportId: string) => {
+    if (!window.confirm('Remove this report record?')) return;
+    try {
+      await deleteCommentReport(reportId);
+    } catch (err) {
+      console.error('Failed to delete report:', err);
+    }
+  };
+
   const filteredArticles = articles.filter(article => {
     if (articleFilter === 'all') return true;
     const status = article.status || (article.published ? 'published' : 'draft');
@@ -239,6 +283,17 @@ export default function Admin() {
                 </span>
               )}
             </button>
+            <button
+              onClick={() => setActiveTab('reports')}
+              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'reports' ? 'border-red-800 text-red-800' : 'border-transparent text-zinc-500 hover:text-zinc-900 hover:border-zinc-300'}`}
+            >
+              <Flag className="w-4 h-4 mr-2" /> Reports
+              {commentReports.filter(r => r.status === 'pending').length > 0 && (
+                <span className="ml-2 bg-red-800 text-white py-0.5 px-2 rounded-none text-[10px]">
+                  {commentReports.filter(r => r.status === 'pending').length}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
@@ -261,7 +316,7 @@ export default function Admin() {
                 ))}
               </div>
               <button
-                onClick={() => { setIsAdding(true); setEditForm({ published: false, status: 'draft' }); }}
+                onClick={() => { setIsAdding(true); setEditForm({ published: false, status: 'draft' }); setTagsInput(''); }}
                 className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-white bg-zinc-900 hover:bg-zinc-800"
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -303,6 +358,16 @@ export default function Admin() {
                     />
                   </div>
                   <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest text-zinc-900 mb-2">Tags (comma separated)</label>
+                    <input
+                      type="text"
+                      value={tagsInput}
+                      onChange={e => setTagsInput(e.target.value)}
+                      placeholder="e.g. human rights, education, youth"
+                      className="block w-full border-zinc-900 focus:border-red-800 focus:ring-0 sm:text-sm p-3 border bg-transparent font-serif italic"
+                    />
+                  </div>
+                  <div>
                     <label className="block text-[10px] font-bold uppercase tracking-widest text-zinc-900 mb-2">Content (Markdown Supported)</label>
                     <div className="prose-zinc max-w-none">
                       <SimpleMdeEditor
@@ -329,7 +394,7 @@ export default function Admin() {
                   </div>
                   <div className="flex justify-end gap-3 mt-8">
                     <button
-                      onClick={() => { setIsAdding(false); setIsEditing(null); setEditForm({}); }}
+                      onClick={() => { setIsAdding(false); setIsEditing(null); setEditForm({}); setTagsInput(''); }}
                       className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-zinc-900 bg-transparent hover:bg-zinc-100"
                     >
                       <X className="h-4 w-4 mr-2" /> Cancel
@@ -672,6 +737,88 @@ export default function Admin() {
                             </button>
                           </div>
                         )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        {activeTab === 'reports' && (
+          <>
+            <div className="mb-12">
+              <h2 className="text-2xl font-black text-zinc-900 font-serif uppercase tracking-widest">Reported Comments</h2>
+              <p className="text-sm text-zinc-600 mt-2 font-serif italic">Review flagged comments and dismiss or remove them.</p>
+            </div>
+
+            <div className="bg-transparent border border-zinc-900 overflow-x-auto max-w-6xl">
+              <table className="min-w-full divide-y divide-zinc-900">
+                <thead className="bg-zinc-100 border-b border-zinc-900">
+                  <tr>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-zinc-900 uppercase tracking-widest">Comment</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-zinc-900 uppercase tracking-widest">Reason</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-zinc-900 uppercase tracking-widest">Status</th>
+                    <th scope="col" className="relative px-6 py-4"><span className="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody className="bg-transparent divide-y divide-zinc-200">
+                  {reportsLoading ? (
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-zinc-500 font-serif italic">Loading...</td></tr>
+                  ) : commentReports.length === 0 ? (
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-zinc-500 font-serif italic">No reported comments.</td></tr>
+                  ) : commentReports.map((report) => (
+                    <tr key={report.id} className="hover:bg-zinc-50 transition-colors">
+                      <td className="px-6 py-6 text-sm text-zinc-900 max-w-md">
+                        <p className="font-serif italic line-clamp-3">"{report.commentText}"</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mt-2">
+                          By {report.commentAuthorName} {report.articleTitle ? `on "${report.articleTitle}"` : ''}
+                        </p>
+                      </td>
+                      <td className="px-6 py-6 text-sm text-zinc-800 max-w-xs font-serif">
+                        <p>{report.reason}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mt-2">
+                          Flagged by {report.reporterName} &bull; {new Date(report.createdAt).toLocaleDateString()}
+                        </p>
+                      </td>
+                      <td className="px-6 py-6 whitespace-nowrap text-sm text-zinc-500">
+                        <span className={`px-3 py-1 inline-flex text-[10px] font-bold uppercase tracking-widest border rounded-none
+                          ${report.status === 'resolved' ? 'border-zinc-900 bg-zinc-900 text-white' :
+                            report.status === 'pending' ? 'border-red-800 bg-red-50 text-red-800' :
+                            'border-zinc-300 bg-transparent text-zinc-600'}`}>
+                          {report.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-6 whitespace-nowrap text-right text-sm font-medium">
+                        <div className="flex justify-end gap-3">
+                          {report.status === 'pending' && (
+                            <>
+                              <button
+                                onClick={() => handleDismissReport(report.id)}
+                                className="p-2 text-zinc-600 hover:text-zinc-900 transition-colors"
+                                title="Dismiss Report"
+                              >
+                                <Check className="h-5 w-5" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteReportedComment(report)}
+                                className="p-2 text-red-800 hover:text-red-900 transition-colors"
+                                title="Delete Comment"
+                              >
+                                <Trash2 className="h-5 w-5" />
+                              </button>
+                            </>
+                          )}
+                          {report.status !== 'pending' && (
+                            <button
+                              onClick={() => handleRemoveReportEntry(report.id)}
+                              className="p-2 text-zinc-400 hover:text-red-800 transition-colors"
+                              title="Remove Report Record"
+                            >
+                              <X className="h-5 w-5" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

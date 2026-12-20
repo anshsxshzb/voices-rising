@@ -1,8 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useArticles, calculateReadTime } from '../lib/storage';
-import { Calendar, User, ArrowRight, Eye, Heart, Search, Tag, ChevronLeft, ChevronRight } from 'lucide-react';
-import { auth } from '../lib/firebase';
+import { Calendar, User, ArrowRight, Eye, Heart, MessageSquare, Search, Tag, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function Articles() {
   const { articles, loading } = useArticles();
@@ -23,7 +22,7 @@ export default function Articles() {
   }, [publishedArticles]);
 
   // Reset page when filters change
-  useMemo(() => {
+  useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, selectedTag, sortBy]);
 
@@ -174,6 +173,11 @@ export default function Articles() {
                   <div className="flex items-center gap-1" title="Likes">
                     <Heart className="h-3.5 w-3.5" />
                     <span>{article.likedBy?.length || 0}</span>
+                  </div>
+                  <span className="hidden sm:inline">&bull;</span>
+                  <div className="flex items-center gap-1" title="Comments">
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    <span>{(article.commentCount || 0) + (article.comments?.length || 0)}</span>
                   </div>
                 </div>
                 

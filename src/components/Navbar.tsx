@@ -7,12 +7,14 @@ import { useState, useEffect, useRef } from 'react';
 export default function Navbar() {
   const navigate = useNavigate();
   const userRole = useUserRole();
-  const notifications = useNotifications();
-  const { articles } = useArticles();
   const [showNotifications, setShowNotifications] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const notifications = useNotifications();
   const [permission, setPermission] = useState<NotificationPermission>('default');
+  const { articles } = useArticles(permission === 'granted');
   const unreadCount = notifications.filter(n => !n.read).length;
+  const mobileNotifRef = useRef<HTMLDivElement | null>(null);
+  const desktopNotifRef = useRef<HTMLDivElement | null>(null);
   
   // Keep track of the latest notification we've seen so we don't alert old ones
   const lastSeenNotificationId = useRef<string | null>(null);
@@ -24,6 +26,20 @@ export default function Navbar() {
       setPermission(Notification.permission);
     }
   }, []);
+
+  useEffect(() => {
+    if (!showNotifications) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      const inMobile = mobileNotifRef.current?.contains(target);
+      const inDesktop = desktopNotifRef.current?.contains(target);
+      if (!inMobile && !inDesktop) {
+        setShowNotifications(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showNotifications]);
 
   // Listen for personal notifications (role changes, approvals, etc.)
   useEffect(() => {
@@ -112,6 +128,44 @@ export default function Navbar() {
     }, 1000);
   };
 
+  const notificationDropdown = (widthClass: string) => (
+    <div className={`origin-top-right absolute right-0 mt-2 ${widthClass} rounded-none border border-zinc-900 shadow-xl bg-white ring-1 ring-black ring-opacity-5 focus:outline-none`}>
+      <div className="py-1">
+        <div className="px-4 py-2 border-b border-zinc-200 flex justify-between items-center">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-900">Notifications</h3>
+          {permission === 'default' && (
+            <button
+              onClick={requestNotificationPermission}
+              className="text-[10px] text-red-800 hover:text-red-900 font-bold uppercase tracking-widest flex items-center gap-1"
+            >
+              <BellRing className="w-3 h-3" /> Enable
+            </button>
+          )}
+        </div>
+        <div className="max-h-60 overflow-y-auto">
+          {notifications.length === 0 ? (
+            <p className="px-4 py-3 text-sm text-zinc-500">No notifications</p>
+          ) : (
+            notifications.map(notification => (
+              <div
+                key={notification.id}
+                className={`px-4 py-3 text-sm border-b border-zinc-100 cursor-pointer ${!notification.read ? 'bg-red-50' : ''}`}
+                onClick={() => {
+                  if (!notification.read) markNotificationRead(notification.id).catch(console.error);
+                }}
+              >
+                <p className="text-zinc-800">{notification.message}</p>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {new Date(notification.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <nav className="bg-[#FAFAFA] border-b border-zinc-900 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -137,7 +191,7 @@ export default function Navbar() {
           {/* Mobile menu button */}
           <div className="flex items-center sm:hidden gap-4">
             {userRole && (
-              <div className="relative">
+              <div className="relative" ref={mobileNotifRef}>
                 <button 
                   onClick={() => setShowNotifications(!showNotifications)}
                   className="relative p-2 text-zinc-600 hover:text-zinc-900 focus:outline-none"
@@ -147,43 +201,7 @@ export default function Navbar() {
                     <span className="absolute top-1 right-1 block h-2 w-2 rounded-full bg-red-600 ring-2 ring-[#FAFAFA]" />
                   )}
                 </button>
-                {showNotifications && (
-                  <div className="origin-top-right absolute right-0 mt-2 w-72 rounded-none border border-zinc-900 shadow-xl bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
-                    <div className="py-1">
-                      <div className="px-4 py-2 border-b border-zinc-200 flex justify-between items-center">
-                        <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-900">Notifications</h3>
-                        {permission === 'default' && (
-                          <button 
-                            onClick={requestNotificationPermission}
-                            className="text-[10px] text-red-800 hover:text-red-900 font-bold uppercase tracking-widest flex items-center gap-1"
-                          >
-                            <BellRing className="w-3 h-3" /> Enable
-                          </button>
-                        )}
-                      </div>
-                      <div className="max-h-60 overflow-y-auto">
-                        {notifications.length === 0 ? (
-                          <p className="px-4 py-3 text-sm text-zinc-500">No notifications</p>
-                        ) : (
-                          notifications.map(notification => (
-                            <div 
-                              key={notification.id} 
-                              className={`px-4 py-3 text-sm border-b border-zinc-100 cursor-pointer ${!notification.read ? 'bg-red-50' : ''}`}
-                              onClick={() => {
-                                if (!notification.read) markNotificationRead(notification.id).catch(console.error);
-                              }}
-                            >
-                              <p className="text-zinc-800">{notification.message}</p>
-                              <p className="text-xs text-zinc-500 mt-1">
-                                {new Date(notification.createdAt).toLocaleDateString()}
-                              </p>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {showNotifications && notificationDropdown('w-72')}
               </div>
             )}
             <button
@@ -218,7 +236,7 @@ export default function Navbar() {
                   </Link>
                 )}
                 
-                <div className="relative">
+                <div className="relative" ref={desktopNotifRef}>
                   <button 
                     onClick={() => setShowNotifications(!showNotifications)}
                     className="relative p-1 text-zinc-600 hover:text-zinc-900 focus:outline-none"
@@ -229,43 +247,7 @@ export default function Navbar() {
                     )}
                   </button>
                   
-                  {showNotifications && (
-                    <div className="origin-top-right absolute right-0 mt-2 w-80 rounded-none border border-zinc-900 shadow-xl bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
-                      <div className="py-1">
-                        <div className="px-4 py-2 border-b border-zinc-200 flex justify-between items-center">
-                          <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-900">Notifications</h3>
-                          {permission === 'default' && (
-                            <button 
-                              onClick={requestNotificationPermission}
-                              className="text-[10px] text-red-800 hover:text-red-900 font-bold uppercase tracking-widest flex items-center gap-1"
-                            >
-                              <BellRing className="w-3 h-3" /> Enable
-                            </button>
-                          )}
-                        </div>
-                        <div className="max-h-60 overflow-y-auto">
-                          {notifications.length === 0 ? (
-                            <p className="px-4 py-3 text-sm text-zinc-500">No notifications</p>
-                          ) : (
-                            notifications.map(notification => (
-                              <div 
-                                key={notification.id} 
-                                className={`px-4 py-3 text-sm border-b border-zinc-100 cursor-pointer ${!notification.read ? 'bg-red-50' : ''}`}
-                                onClick={() => {
-                                  if (!notification.read) markNotificationRead(notification.id).catch(console.error);
-                                }}
-                              >
-                                <p className="text-zinc-800">{notification.message}</p>
-                                <p className="text-xs text-zinc-500 mt-1">
-                                  {new Date(notification.createdAt).toLocaleDateString()}
-                                </p>
-                              </div>
-                            ))
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  {showNotifications && notificationDropdown('w-80')}
                 </div>
 
                 <span className="text-xs font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-1">

@@ -73,11 +73,51 @@
       "properties": {
         "userEmail": { "type": "string", "description": "Email address of the user" },
         "message": { "type": "string", "description": "Notification message" },
-        "type": { "type": "string", "description": "Type of notification" },
+        "type": { "type": "string", "description": "Type of notification (approved, rejected, info, comment, reply)" },
+        "articleId": { "type": "string", "description": "Optional related article ID" },
         "read": { "type": "boolean", "description": "Whether the notification has been read" },
         "createdAt": { "type": "string", "description": "Date of notification" }
       },
       "required": ["userEmail", "message", "type", "read", "createdAt"]
+    },
+    "ArticleComment": {
+      "title": "Article Comment",
+      "description": "A threaded comment on an article stored in articles/{articleId}/comments",
+      "type": "object",
+      "properties": {
+        "articleId": { "type": "string" },
+        "parentId": { "type": ["string", "null"] },
+        "authorName": { "type": "string" },
+        "authorEmail": { "type": "string" },
+        "authorPhotoURL": { "type": "string" },
+        "authorRole": { "type": "string", "description": "reader, writer, or admin" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "reactions": { "type": "object", "description": "Map of emoji to array of lowercase emails" },
+        "deleted": { "type": "boolean" },
+        "isPinned": { "type": "boolean" }
+      },
+      "required": ["articleId", "authorName", "authorEmail", "text", "createdAt"]
+    },
+    "CommentReport": {
+      "title": "Comment Report",
+      "description": "A moderation report submitted for a comment",
+      "type": "object",
+      "properties": {
+        "articleId": { "type": "string" },
+        "articleTitle": { "type": "string" },
+        "commentId": { "type": "string" },
+        "commentText": { "type": "string" },
+        "commentAuthorName": { "type": "string" },
+        "commentAuthorEmail": { "type": "string" },
+        "reporterEmail": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "status": { "type": "string", "description": "pending, resolved, dismissed" }
+      },
+      "required": ["articleId", "commentId", "commentText", "reporterEmail", "reason", "createdAt", "status"]
     }
   },
   "firestore": {
@@ -96,6 +136,14 @@
     "writer_applications/{applicationId}": {
       "schema": { "$ref": "#/entities/WriterApplication" },
       "description": "Collection of all writer applications"
+    },
+    "articles/{articleId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ArticleComment" },
+      "description": "Subcollection of threaded comments, replies, and reactions for an article"
+    },
+    "comment_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/CommentReport" },
+      "description": "Collection of moderation reports submitted for comments"
     },
     "notifications/{notificationId}": {
       "schema": { "$ref": "#/entities/Notification" },

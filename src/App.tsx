@@ -32,7 +32,13 @@ export default function App() {
       if (unsubRequest) unsubRequest();
 
       if (user) {
-        const email = user.email;
+        const email = user.email?.toLowerCase();
+        if (!email) {
+          localStorage.removeItem('userRole');
+          window.dispatchEvent(new Event('userRoleChanged'));
+          setIsAuthReady(true);
+          return;
+        }
         if (email === 'anshsxshzb@gmail.com') {
           localStorage.setItem('userRole', 'admin');
           window.dispatchEvent(new Event('userRoleChanged'));
@@ -68,7 +74,7 @@ export default function App() {
             }
           };
 
-          unsubReader = onSnapshot(doc(db, 'readers', email!), (docSnap) => {
+          unsubReader = onSnapshot(doc(db, 'readers', email), (docSnap) => {
             isReader = docSnap.exists();
             if (isReader) {
               readerRole = docSnap.data()?.role || 'reader';
@@ -82,7 +88,7 @@ export default function App() {
             if (initReader && initPending) setIsAuthReady(true);
           });
 
-          unsubRequest = onSnapshot(doc(db, 'access_requests', email!), (docSnap) => {
+          unsubRequest = onSnapshot(doc(db, 'access_requests', email), (docSnap) => {
             if (docSnap.exists()) {
               const data = docSnap.data();
               if (data && data.status === 'denied') {

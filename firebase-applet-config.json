@@ -1,10 +1,9 @@
 {
-  "projectId": "gen-lang-client-0459238087",
-  "appId": "1:317725186459:web:28af92a68f5636b242a93e",
-  "apiKey": "AIzaSyBh4367XAUu42X7SfP_9GgGMo-FuHcQTj8",
-  "authDomain": "gen-lang-client-0459238087.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-1cd1edb1-d91c-4362-9b87-5097e02459b9",
-  "storageBucket": "gen-lang-client-0459238087.firebasestorage.app",
-  "messagingSenderId": "317725186459",
-  "measurementId": ""
+  "projectId": "voicesrising-onrender",
+  "appId": "1:208123348060:web:3fd7e344c63b69f07c9299",
+  "apiKey": "AIzaSyBxbEZQFXehz5D_ypNsOjq_UfvXJHBjzKk",
+  "authDomain": "voicesrising-onrender.firebaseapp.com",
+  "storageBucket": "voicesrising-onrender.firebasestorage.app",
+  "messagingSenderId": "208123348060",
+  "measurementId": "G-ZS5YTD4SXS"
 }

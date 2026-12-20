@@ -32,7 +32,7 @@ export default function WriterDashboard() {
   const handleSave = async () => {
     if (isEditing) {
       // Writers can't change status to published directly when editing
-      const updateData = { ...editForm };
+      const { id: _id, ...updateData } = editForm;
       
       updateData.tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
       if (updateData.content) {
@@ -45,6 +45,7 @@ export default function WriterDashboard() {
          // keep it pending
       } else {
          updateData.status = 'draft';
+         updateData.rejectionReason = '';
       }
       await updateArticle(isEditing, updateData);
       setIsEditing(null);
@@ -188,7 +189,7 @@ export default function WriterDashboard() {
                   onClick={isAdding ? handleAdd : handleSave}
                   className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-white bg-zinc-900 hover:bg-zinc-800"
                 >
-                  <Check className="h-4 w-4 mr-2" /> Save Draft
+                  <Check className="h-4 w-4 mr-2" /> {isAdding ? 'Save Draft' : (editForm.status === 'published' || editForm.status === 'pending' ? 'Save Changes' : 'Save Draft')}
                 </button>
               </div>
             </div>
