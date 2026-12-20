@@ -197,16 +197,18 @@ export function useArticles(enabled: boolean = true) {
     const isAdmin = currentUser && currentUser.email?.toLowerCase() === 'anshsxshzb@gmail.com';
     
     if (isAdmin) {
-      q = query(collection(db, 'articles'), orderBy('date', 'desc'));
+      q = query(collection(db, 'articles'));
     } else {
-      // For readers, writers (viewing main feed), and pending users, only show published articles
-      // Note: We use the 'published' boolean for backward compatibility, but could also check status
-      q = query(collection(db, 'articles'), where('published', '==', true), orderBy('date', 'desc'));
+      // Single-field filter avoids requiring a composite index; sorted client-side below
+      q = query(collection(db, 'articles'), where('published', '==', true));
     }
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Article));
+      const data = snapshot.docs
+        .map(doc => ({ id: doc.id, ...doc.data() } as Article))
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       setArticles(data);
+      setError(null);
       setLoading(false);
     }, (err) => {
       if (err.message.includes('Missing or insufficient permissions')) {
@@ -248,15 +250,16 @@ export function useWriterArticles() {
       return;
     }
 
-    // Writers fetch their own articles
+    // Writers fetch their own articles (sorted client-side to avoid composite index requirement)
     const q = query(
       collection(db, 'articles'), 
-      where('authorEmail', '==', currentUser.email.toLowerCase()),
-      orderBy('date', 'desc')
+      where('authorEmail', '==', currentUser.email.toLowerCase())
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Article));
+      const data = snapshot.docs
+        .map(doc => ({ id: doc.id, ...doc.data() } as Article))
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       setArticles(data);
       setLoading(false);
     }, (err) => {
@@ -889,12 +892,13 @@ export function useNotifications() {
 
     const q = query(
       collection(db, 'notifications'), 
-      where('userEmail', '==', currentUser.email.toLowerCase()),
-      orderBy('createdAt', 'desc')
+      where('userEmail', '==', currentUser.email.toLowerCase())
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AppNotification));
+      const data = snapshot.docs
+        .map(doc => ({ id: doc.id, ...doc.data() } as AppNotification))
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       setNotifications(data);
     }, (err) => {
       if (err.message.includes('Missing or insufficient permissions')) {

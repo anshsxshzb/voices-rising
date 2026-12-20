@@ -4,7 +4,7 @@ import { useArticles, calculateReadTime } from '../lib/storage';
 import { Calendar, User, ArrowRight, Eye, Heart, MessageSquare, Search, Tag, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function Articles() {
-  const { articles, loading } = useArticles();
+  const { articles, loading, error } = useArticles();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'most_viewed' | 'most_liked'>('newest');
@@ -135,6 +135,11 @@ export default function Articles() {
           {loading ? (
             <div className="flex justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-800"></div>
+            </div>
+          ) : error ? (
+            <div className="text-center py-16 border-t border-b border-red-800">
+              <h3 className="text-lg font-bold uppercase tracking-widest text-red-800">Could not load articles</h3>
+              <p className="mt-2 text-zinc-600 font-serif italic">{error}</p>
             </div>
           ) : filteredAndSortedArticles.length === 0 ? (
             <div className="text-center py-16 border-t border-b border-zinc-200">

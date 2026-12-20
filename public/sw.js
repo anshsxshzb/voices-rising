@@ -1,5 +1,5 @@
-const CACHE_NAME = 'voices-rising-v2';
-const DYNAMIC_CACHE = 'voices-rising-dynamic-v2';
+const CACHE_NAME = 'voices-rising-v3';
+const DYNAMIC_CACHE = 'voices-rising-dynamic-v3';
 
 const STATIC_ASSETS = [
   '/',
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (event) => {
 
   // Ignore Firebase/Firestore/Google API traffic (let Firebase SDK handle its own offline persistence)
   if (
-    url.hostname.includes('googleapis.com') || 
+    url.hostname.includes('googleapis.com') ||
     url.hostname.includes('firebase') ||
     url.hostname.includes('gstatic.com')
   ) {
@@ -50,7 +50,11 @@ self.addEventListener('fetch', (event) => {
   // SPA Navigation Fallback (Network First, fallback to cached index.html)
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match('/index.html'))
+      fetch(request)
+        .catch(async () => {
+          const cached = await caches.match('/index.html');
+          return cached || Response.error();
+        })
     );
     return;
   }
@@ -58,18 +62,17 @@ self.addEventListener('fetch', (event) => {
   // Stale-while-revalidate for assets (JS, CSS, Images)
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
-      const fetchPromise = fetch(request).then((networkResponse) => {
-        // Cache successful responses
-        if (networkResponse && (networkResponse.status === 200 || networkResponse.status === 0)) {
-          const responseToCache = networkResponse.clone();
-          caches.open(DYNAMIC_CACHE).then((cache) => {
-            cache.put(request, responseToCache);
-          });
-        }
-        return networkResponse;
-      }).catch(() => {
-        // Ignore network errors, handled by returning cachedResponse
-      });
+      const fetchPromise = fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && (networkResponse.status === 200 || networkResponse.status === 0)) {
+            const responseToCache = networkResponse.clone();
+            caches.open(DYNAMIC_CACHE).then((cache) => {
+              cache.put(request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => cachedResponse || Response.error());
 
       return cachedResponse || fetchPromise;
     })
