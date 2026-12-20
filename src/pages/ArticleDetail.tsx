@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useArticles, Article, useUserRole, incrementViewCount, toggleLike, calculateReadTime } from '../lib/storage';
-import { Calendar, Share2, Code, ArrowLeft, Eye, Heart } from 'lucide-react';
+import { Share2, Code, ArrowLeft, Eye, Heart } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -52,20 +52,28 @@ export default function ArticleDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8F7F4] dark:bg-[#0E0F11]">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#E6E2DA] dark:border-[#272A30] border-t-red-700 dark:border-t-red-400"></div>
+      <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#111110] py-16 px-4">
+        <div className="max-w-3xl mx-auto animate-pulse space-y-6">
+          <div className="h-3 w-32 bg-[#E5E0D6] dark:bg-[#262522]" />
+          <div className="h-14 w-5/6 bg-[#E5E0D6] dark:bg-[#262522]" />
+          <div className="h-14 w-2/3 bg-[#E5E0D6] dark:bg-[#262522]" />
+          <div className="h-px w-full bg-[#D8D3C8] dark:bg-[#262522]" />
+          <div className="h-4 w-full bg-[#E5E0D6] dark:bg-[#262522]" />
+          <div className="h-4 w-11/12 bg-[#E5E0D6] dark:bg-[#262522]" />
+          <div className="h-4 w-4/5 bg-[#E5E0D6] dark:bg-[#262522]" />
+        </div>
       </div>
     );
   }
 
   if (!article) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8F7F4] dark:bg-[#0E0F11] px-4">
-        <div className="text-center rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-12 max-w-md w-full">
-          <h2 className="text-2xl font-bold font-serif text-[#141413] dark:text-[#F2EFE9]">Article not found</h2>
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] dark:bg-[#111110] px-4">
+        <div className="text-center border border-[#161513] dark:border-[#EAE6DC] p-12 max-w-md w-full">
+          <h2 className="text-2xl font-bold font-serif uppercase tracking-wider text-[#161513] dark:text-[#EAE6DC]">Article not found</h2>
           <Link
             to="/articles"
-            className="mt-6 inline-flex items-center px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11]"
+            className="mt-6 inline-block text-xs font-bold uppercase tracking-[0.18em] text-red-800 dark:text-[#E05252] border-b border-red-800 dark:border-[#E05252] pb-1"
           >
             Return to all articles
           </Link>
@@ -88,14 +96,14 @@ export default function ArticleDetail() {
       }
     }
     navigator.clipboard.writeText(window.location.href);
-    setCopyMessage('Link copied to clipboard!');
+    setCopyMessage('Link copied to clipboard');
     setTimeout(() => setCopyMessage(''), 3000);
   };
 
   const handleEmbed = () => {
     const embedCode = `<iframe src="${window.location.href}" width="100%" height="600px" frameborder="0"></iframe>`;
     navigator.clipboard.writeText(embedCode);
-    setCopyMessage('Embed code copied to clipboard!');
+    setCopyMessage('Embed code copied to clipboard');
     setTimeout(() => setCopyMessage(''), 3000);
   };
 
@@ -106,7 +114,6 @@ export default function ArticleDetail() {
     }
     const userEmail = auth.currentUser?.email?.toLowerCase();
     if (!userEmail || !id) return;
-
     await toggleLike(id, userEmail, article.likedBy || []);
   };
 
@@ -116,21 +123,29 @@ export default function ArticleDetail() {
     : false;
 
   return (
-    <div className="bg-[#F8F7F4] dark:bg-[#0E0F11] min-h-screen transition-colors">
-      {/* Reading progress bar */}
-      <div
-        className="fixed top-0 left-0 h-[3px] bg-red-700 dark:bg-red-400 z-[60] transition-[width] duration-75"
-        style={{ width: `${readProgress}%` }}
-      />
+    <div className="bg-[#FAF8F5] dark:bg-[#111110] min-h-screen transition-colors">
+      {/* Unmistakable Sticky Reading Progress Bar right under the Navbar */}
+      <div className="sticky top-16 z-40 bg-[#FAF8F5]/95 dark:bg-[#111110]/95 backdrop-blur-sm border-b border-[#D8D3C8] dark:border-[#262522]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between gap-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5C584F] dark:text-[#9A968B]">
+          <Link to="/articles" className="inline-flex items-center gap-1.5 hover:text-[#161513] dark:hover:text-[#EAE6DC] shrink-0">
+            <ArrowLeft className="w-3 h-3" /> Index
+          </Link>
+          <span className="truncate font-serif italic normal-case tracking-normal text-xs text-[#161513] dark:text-[#EAE6DC]">
+            {article.title}
+          </span>
+          <span className="text-red-800 dark:text-[#E05252] shrink-0 tabular-nums">
+            {Math.round(readProgress)}% read
+          </span>
+        </div>
+        <div className="h-[3px] w-full bg-[#E5E0D6] dark:bg-[#262522]">
+          <div
+            className="h-full bg-red-800 dark:bg-[#E05252] transition-[width] duration-75"
+            style={{ width: `${readProgress}%` }}
+          />
+        </div>
+      </div>
 
-      <div className="max-w-3xl mx-auto py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
-        <Link
-          to="/articles"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9] mb-10 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Articles
-        </Link>
-
+      <div className="max-w-3xl mx-auto py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
         <article>
           <header className="mb-12">
             {article.tags && article.tags.length > 0 && (
@@ -138,7 +153,7 @@ export default function ArticleDetail() {
                 {article.tags.map(tag => (
                   <span
                     key={tag}
-                    className="px-3 py-1 rounded-full bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-[11px] font-semibold"
+                    className="px-2.5 py-0.5 border border-red-800 dark:border-[#E05252] text-red-800 dark:text-[#E05252] text-[10px] font-bold uppercase tracking-[0.16em]"
                   >
                     {tag}
                   </span>
@@ -146,43 +161,34 @@ export default function ArticleDetail() {
               </div>
             )}
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-serif tracking-tight text-[#141413] dark:text-[#F2EFE9] leading-[1.08] mb-8">
+            <h1 className="text-4xl sm:text-6xl font-black font-serif tracking-tight text-[#161513] dark:text-[#EAE6DC] leading-[1.06] mb-8">
               {article.title}
             </h1>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 py-5 border-t border-b border-[#E6E2DA] dark:border-[#272A30]">
-              <div className="flex items-center gap-3">
-                <span className="h-10 w-10 rounded-full bg-[#141413] dark:bg-[#F2EFE9] text-white dark:text-[#0E0F11] flex items-center justify-center font-serif font-bold text-sm shrink-0">
-                  {article.author.charAt(0).toUpperCase()}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-b border-[#161513] dark:border-[#EAE6DC] py-4">
+              <div className="flex flex-wrap items-center gap-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5C584F] dark:text-[#9A968B]">
+                <span className="text-[#161513] dark:text-[#EAE6DC]">By {article.author}</span>
+                <span>&bull;</span>
+                <time dateTime={article.date}>
+                  {new Date(article.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                </time>
+                <span>&bull;</span>
+                <span className="text-red-800 dark:text-[#E05252]">
+                  {article.readTime || calculateReadTime(article.content)} min read
                 </span>
-                <div>
-                  <p className="text-sm font-semibold text-[#141413] dark:text-[#F2EFE9]">{article.author}</p>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#63615C] dark:text-[#9C9A93]">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      <time dateTime={article.date}>
-                        {new Date(article.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
-                      </time>
-                    </span>
-                    <span>&bull;</span>
-                    <span className="text-red-700 dark:text-red-400 font-medium">
-                      {article.readTime || calculateReadTime(article.content)} min read
-                    </span>
-                    <span>&bull;</span>
-                    <span className="flex items-center gap-1" title="Views">
-                      <Eye className="h-3 w-3" /> {article.views || 0}
-                    </span>
-                  </div>
-                </div>
+                <span>&bull;</span>
+                <span className="inline-flex items-center gap-1" title="Views">
+                  <Eye className="h-3.5 w-3.5" /> {article.views || 0}
+                </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={handleLike}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[10px] font-bold uppercase tracking-[0.16em] transition-colors ${
                     hasLiked
-                      ? 'bg-red-700 dark:bg-red-500 text-white border-red-700 dark:border-red-500'
-                      : 'bg-white dark:bg-[#16181C] text-[#141413] dark:text-[#F2EFE9] border-[#E6E2DA] dark:border-[#272A30] hover:border-red-700 dark:hover:border-red-400'
+                      ? 'bg-red-800 dark:bg-[#E05252] text-white border-red-800 dark:border-[#E05252]'
+                      : 'border-[#161513] dark:border-[#EAE6DC] text-[#161513] dark:text-[#EAE6DC] hover:bg-black/5 dark:hover:bg-white/5'
                   }`}
                 >
                   <Heart className={`w-3.5 h-3.5 ${hasLiked ? 'fill-current' : ''}`} />
@@ -190,13 +196,13 @@ export default function ArticleDetail() {
                 </button>
                 <button
                   onClick={handleShare}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] text-[#141413] dark:text-[#F2EFE9] hover:border-[#141413] dark:hover:border-[#9C9A93] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#161513] dark:border-[#EAE6DC] text-[10px] font-bold uppercase tracking-[0.16em] text-[#161513] dark:text-[#EAE6DC] hover:bg-black/5 dark:hover:bg-white/5"
                 >
                   <Share2 className="w-3.5 h-3.5" /> Share
                 </button>
                 <button
                   onClick={handleEmbed}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] text-[#141413] dark:text-[#F2EFE9] hover:border-[#141413] dark:hover:border-[#9C9A93] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#161513] dark:border-[#EAE6DC] text-[10px] font-bold uppercase tracking-[0.16em] text-[#161513] dark:text-[#EAE6DC] hover:bg-black/5 dark:hover:bg-white/5"
                 >
                   <Code className="w-3.5 h-3.5" /> Embed
                 </button>
@@ -204,14 +210,14 @@ export default function ArticleDetail() {
             </div>
 
             {copyMessage && (
-              <div className="mt-4 px-4 py-2.5 rounded-full border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] text-[#141413] dark:text-[#F2EFE9] text-xs font-medium text-center">
+              <div className="mt-4 p-3 border border-[#161513] dark:border-[#EAE6DC] text-[10px] font-bold uppercase tracking-[0.16em] text-center text-[#161513] dark:text-[#EAE6DC]">
                 {copyMessage}
               </div>
             )}
           </header>
 
-          {/* Body with drop cap & optimal reading width */}
-          <div className="article-dropcap prose prose-lg prose-zinc dark:prose-invert max-w-[68ch] mx-auto font-serif text-[#23221F] dark:text-[#E8E4DC] leading-[1.8] prose-headings:font-serif prose-headings:tracking-tight prose-blockquote:border-red-700 dark:prose-blockquote:border-red-400 prose-a:text-red-700 dark:prose-a:text-red-400 mb-20">
+          {/* Essay Body with pronounced drop cap */}
+          <div className="article-dropcap prose prose-lg prose-zinc dark:prose-invert max-w-[68ch] mx-auto font-serif text-[#22201D] dark:text-[#E6E2D8] leading-[1.85] prose-headings:font-serif prose-headings:tracking-tight prose-blockquote:border-l-2 prose-blockquote:border-red-800 dark:prose-blockquote:border-[#E05252] prose-blockquote:italic prose-a:text-red-800 dark:prose-a:text-[#E05252] mb-20">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {article.content}
             </ReactMarkdown>

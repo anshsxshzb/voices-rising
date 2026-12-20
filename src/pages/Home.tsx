@@ -1,171 +1,222 @@
 import { Link } from 'react-router-dom';
 import { useArticles, calculateReadTime } from '../lib/storage';
-import { ArrowRight, BookOpen, Eye, Heart, MessageSquare, Sparkles } from 'lucide-react';
+import { ArrowRight, Eye, Heart, MessageSquare } from 'lucide-react';
 
 export default function Home() {
   const { articles, loading } = useArticles();
   const publishedArticles = articles.filter(a => a.published);
   const leadArticle = publishedArticles[0];
-  const secondaryArticles = publishedArticles.slice(1, 5);
+  const sidebarArticles = publishedArticles.slice(1, 4);
+  const archiveGrid = publishedArticles.slice(4, 7);
+
+  const todayLabel = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 
   return (
-    <div className="bg-[#F8F7F4] dark:bg-[#0E0F11] transition-colors">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[#E6E2DA] dark:border-[#272A30]">
-        <div className="max-w-6xl mx-auto py-20 sm:py-28 px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-700 dark:text-red-400 text-xs font-medium tracking-wide mb-8">
-            <Sparkles className="w-3.5 h-3.5" />
-            Youth Journal &bull; Human Rights &bull; India
-          </div>
-          <h1 className="text-5xl sm:text-7xl lg:text-8xl font-bold font-serif tracking-tight text-[#141413] dark:text-[#F2EFE9] leading-[1.04]">
-            Voices <span className="italic font-medium text-red-700 dark:text-red-400">Rising</span>
+    <div className="bg-[#FAF8F5] dark:bg-[#111110] transition-colors">
+      {/* Broadsheet Masthead */}
+      <header className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C584F] dark:text-[#9A968B] border-t border-b border-[#161513] dark:border-[#32312D] py-2 mb-8">
+          <span>Vol. I &bull; Youth Press</span>
+          <span className="hidden sm:inline">{todayLabel}</span>
+          <span>Human Rights &bull; India</span>
+        </div>
+
+        <div className="text-center pb-8 border-b-2 border-[#161513] dark:border-[#EAE6DC]">
+          <h1 className="text-5xl sm:text-7xl lg:text-8xl font-black font-serif uppercase tracking-tight text-[#161513] dark:text-[#EAE6DC] leading-none">
+            Voices Rising
           </h1>
-          <p className="mt-6 text-base sm:text-lg md:text-xl text-[#63615C] dark:text-[#9C9A93] max-w-2xl mx-auto leading-relaxed">
-            Empowering teenagers in India to write, reflect, and advocate for human rights. Your voice matters, your stories inspire change.
+          <p className="mt-4 text-base sm:text-lg text-[#5C584F] dark:text-[#9A968B] font-serif italic max-w-2xl mx-auto">
+            Essays, dissent, and reflections on human rights, education, and freedom by teenagers across India.
           </p>
-          <div className="mt-10 flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
-            <Link
-              to="/articles"
-              className="inline-flex justify-center items-center px-7 py-3.5 rounded-full text-sm font-semibold text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90 transition-all shadow-sm"
-            >
-              Read Articles <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-            <Link
-              to="/about"
-              className="inline-flex justify-center items-center px-7 py-3.5 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-sm font-semibold text-[#141413] dark:text-[#F2EFE9] bg-white dark:bg-[#16181C] hover:border-[#141413] dark:hover:border-[#9C9A93] transition-colors"
-            >
-              Our Mission
-            </Link>
-          </div>
         </div>
-      </section>
+      </header>
 
-      {/* Featured Stories */}
-      <section className="max-w-6xl mx-auto py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-10 pb-4 border-b border-[#E6E2DA] dark:border-[#272A30]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-700 dark:text-red-400 mb-1">Latest Dispatches</p>
-            <h2 className="text-3xl font-bold font-serif tracking-tight text-[#141413] dark:text-[#F2EFE9]">Featured Voices</h2>
-          </div>
-          <Link to="/articles" className="text-xs font-semibold text-[#63615C] dark:text-[#9C9A93] hover:text-red-700 dark:hover:text-red-400 flex items-center gap-1 transition-colors">
-            View all <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
+      {/* Main Magazine Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20">
         {loading ? (
-          <div className="grid gap-6 lg:grid-cols-2">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-8 animate-pulse space-y-4">
-                <div className="h-3 w-28 rounded bg-[#E6E2DA] dark:bg-[#272A30]" />
-                <div className="h-7 w-3/4 rounded bg-[#E6E2DA] dark:bg-[#272A30]" />
-                <div className="h-4 w-full rounded bg-[#E6E2DA] dark:bg-[#272A30]" />
-                <div className="h-4 w-2/3 rounded bg-[#E6E2DA] dark:bg-[#272A30]" />
-              </div>
-            ))}
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-0">
+            <div className="lg:col-span-8 lg:pr-10 lg:border-r border-[#D8D3C8] dark:border-[#262522] animate-pulse space-y-5">
+              <div className="h-3 w-36 bg-[#E5E0D6] dark:bg-[#262522]" />
+              <div className="h-12 w-5/6 bg-[#E5E0D6] dark:bg-[#262522]" />
+              <div className="h-12 w-2/3 bg-[#E5E0D6] dark:bg-[#262522]" />
+              <div className="h-4 w-full bg-[#E5E0D6] dark:bg-[#262522]" />
+              <div className="h-4 w-4/5 bg-[#E5E0D6] dark:bg-[#262522]" />
+            </div>
+            <div className="lg:col-span-4 lg:pl-10 space-y-6 animate-pulse">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="pb-6 border-b border-[#D8D3C8] dark:border-[#262522] space-y-2.5">
+                  <div className="h-2.5 w-24 bg-[#E5E0D6] dark:bg-[#262522]" />
+                  <div className="h-6 w-full bg-[#E5E0D6] dark:bg-[#262522]" />
+                  <div className="h-3 w-3/4 bg-[#E5E0D6] dark:bg-[#262522]" />
+                </div>
+              ))}
+            </div>
           </div>
         ) : publishedArticles.length === 0 ? (
-          <p className="text-center text-[#63615C] dark:text-[#9C9A93] py-16 font-serif italic">No articles published yet.</p>
+          <p className="text-center text-[#5C584F] dark:text-[#9A968B] py-16 font-serif italic">No articles published yet.</p>
         ) : (
-          <div className="space-y-8">
-            {/* Lead Story */}
-            {leadArticle && (
-              <Link
-                to={`/articles/${leadArticle.id}`}
-                className="group block rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-8 sm:p-12 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
-              >
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#63615C] dark:text-[#9C9A93] mb-5">
-                  <span className="px-2.5 py-0.5 rounded-full bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 font-semibold">Latest</span>
-                  <span>{new Date(leadArticle.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-                  <span>&bull;</span>
-                  <span>{leadArticle.readTime || calculateReadTime(leadArticle.content)} min read</span>
-                </div>
-                <h3 className="text-3xl sm:text-5xl font-bold font-serif tracking-tight text-[#141413] dark:text-[#F2EFE9] group-hover:text-red-700 dark:group-hover:text-red-400 transition-colors leading-[1.12] max-w-4xl">
-                  {leadArticle.title}
-                </h3>
-                <p className="mt-5 text-base sm:text-lg text-[#63615C] dark:text-[#9C9A93] line-clamp-3 leading-relaxed max-w-3xl">
-                  {leadArticle.preview}
-                </p>
-                <div className="mt-8 pt-6 border-t border-[#E6E2DA] dark:border-[#272A30] flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="h-9 w-9 rounded-full bg-[#141413] dark:bg-[#F2EFE9] text-white dark:text-[#0E0F11] flex items-center justify-center font-serif font-bold text-sm">
-                      {leadArticle.author.charAt(0).toUpperCase()}
-                    </span>
-                    <span className="text-sm font-semibold text-[#141413] dark:text-[#F2EFE9]">{leadArticle.author}</span>
-                  </div>
-                  <div className="flex items-center gap-5 text-xs text-[#63615C] dark:text-[#9C9A93]">
-                    <span className="flex items-center gap-1.5" title="Views"><Eye className="h-4 w-4" />{leadArticle.views || 0}</span>
-                    <span className="flex items-center gap-1.5" title="Likes"><Heart className="h-4 w-4" />{leadArticle.likedBy?.length || 0}</span>
-                    <span className="flex items-center gap-1.5" title="Comments"><MessageSquare className="h-4 w-4" />{(leadArticle.commentCount || 0) + (leadArticle.comments?.length || 0)}</span>
-                  </div>
-                </div>
-              </Link>
-            )}
+          <>
+            {/* Top Fold: Lead Story (2/3) + Sidebar Dispatches (1/3) */}
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-0 pb-12 border-b border-[#161513] dark:border-[#32312D]">
+              {/* Lead Essay */}
+              {leadArticle && (
+                <article className="lg:col-span-8 lg:pr-10 lg:border-r border-[#D8D3C8] dark:border-[#262522] flex flex-col justify-between group">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-red-800 dark:text-[#E05252] mb-4">
+                      <span>Lead Essay</span>
+                      <span className="text-[#5C584F] dark:text-[#9A968B]">&bull;</span>
+                      <span className="text-[#5C584F] dark:text-[#9A968B]">
+                        {new Date(leadArticle.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                      </span>
+                      <span className="text-[#5C584F] dark:text-[#9A968B]">&bull;</span>
+                      <span className="text-[#5C584F] dark:text-[#9A968B]">
+                        {leadArticle.readTime || calculateReadTime(leadArticle.content)} min read
+                      </span>
+                    </div>
 
-            {/* Secondary Grid */}
-            {secondaryArticles.length > 0 && (
-              <div className="grid gap-6 md:grid-cols-2">
-                {secondaryArticles.map((article) => (
-                  <Link
-                    key={article.id}
-                    to={`/articles/${article.id}`}
-                    className="group flex flex-col justify-between rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-7 hover:shadow-md hover:-translate-y-0.5 transition-all"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between text-xs text-[#63615C] dark:text-[#9C9A93] mb-4">
-                        <span className="text-red-700 dark:text-red-400 font-medium">
-                          {new Date(article.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
-                        </span>
-                        <span>{article.readTime || calculateReadTime(article.content)} min read</span>
+                    <Link to={`/articles/${leadArticle.id}`} className="block">
+                      <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black font-serif tracking-tight text-[#161513] dark:text-[#EAE6DC] leading-[1.06] group-hover:text-red-800 dark:group-hover:text-[#E05252] transition-colors">
+                        {leadArticle.title}
+                      </h2>
+                      <div className="mt-6 font-serif text-lg sm:text-xl text-[#3E3C36] dark:text-[#C8C3B8] leading-relaxed article-dropcap">
+                        <p>{leadArticle.preview}</p>
                       </div>
-                      <h3 className="text-2xl font-bold font-serif tracking-tight text-[#141413] dark:text-[#F2EFE9] group-hover:text-red-700 dark:group-hover:text-red-400 transition-colors leading-snug">
-                        {article.title}
-                      </h3>
-                      <p className="mt-3 text-sm text-[#63615C] dark:text-[#9C9A93] line-clamp-3 leading-relaxed">
-                        {article.preview}
-                      </p>
-                      {article.tags && article.tags.length > 0 && (
-                        <div className="mt-4 flex flex-wrap gap-1.5">
-                          {article.tags.slice(0, 3).map(tag => (
-                            <span key={tag} className="px-2.5 py-0.5 rounded-full bg-[#F8F7F4] dark:bg-white/5 border border-[#E6E2DA] dark:border-[#272A30] text-[11px] font-medium text-[#63615C] dark:text-[#9C9A93]">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                    </Link>
+                  </div>
+
+                  <div className="mt-8 pt-5 border-t border-[#D8D3C8] dark:border-[#262522] flex flex-wrap items-center justify-between gap-4">
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#161513] dark:text-[#EAE6DC]">
+                      By {leadArticle.author}
+                    </span>
+                    <div className="flex items-center gap-5 text-xs text-[#5C584F] dark:text-[#9A968B]">
+                      <span className="flex items-center gap-1.5" title="Views"><Eye className="h-3.5 w-3.5" />{leadArticle.views || 0}</span>
+                      <span className="flex items-center gap-1.5" title="Likes"><Heart className="h-3.5 w-3.5" />{leadArticle.likedBy?.length || 0}</span>
+                      <span className="flex items-center gap-1.5" title="Comments"><MessageSquare className="h-3.5 w-3.5" />{(leadArticle.commentCount || 0) + (leadArticle.comments?.length || 0)}</span>
+                      <Link
+                        to={`/articles/${leadArticle.id}`}
+                        className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#161513] dark:text-[#EAE6DC] group-hover:text-red-800 dark:group-hover:text-[#E05252]"
+                      >
+                        Read <ArrowRight className="h-3 w-3" />
+                      </Link>
                     </div>
-                    <div className="mt-6 pt-5 border-t border-[#E6E2DA] dark:border-[#272A30] flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#141413] dark:text-[#F2EFE9]">{article.author}</span>
-                      <div className="flex items-center gap-3.5 text-xs text-[#63615C] dark:text-[#9C9A93]">
-                        <span className="flex items-center gap-1" title="Views"><Eye className="h-3.5 w-3.5" />{article.views || 0}</span>
-                        <span className="flex items-center gap-1" title="Likes"><Heart className="h-3.5 w-3.5" />{article.likedBy?.length || 0}</span>
-                        <span className="flex items-center gap-1" title="Comments"><MessageSquare className="h-3.5 w-3.5" />{(article.commentCount || 0) + (article.comments?.length || 0)}</span>
-                      </div>
-                    </div>
+                  </div>
+                </article>
+              )}
+
+              {/* Right Column: Latest Dispatches */}
+              <aside className="lg:col-span-4 lg:pl-10 flex flex-col">
+                <div className="flex items-center justify-between pb-3 mb-6 border-b border-[#161513] dark:border-[#EAE6DC]">
+                  <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#161513] dark:text-[#EAE6DC]">
+                    Recent Dispatches
+                  </h3>
+                  <Link to="/articles" className="text-[10px] font-bold uppercase tracking-[0.16em] text-red-800 dark:text-[#E05252] hover:underline">
+                    All &rarr;
                   </Link>
-                ))}
+                </div>
+
+                <div className="divide-y divide-[#D8D3C8] dark:divide-[#262522] flex-1">
+                  {sidebarArticles.map((article, idx) => (
+                    <article key={article.id} className="py-5 first:pt-0 group">
+                      <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5C584F] dark:text-[#9A968B] mb-2">
+                        <span className="text-red-800 dark:text-[#E05252]">0{idx + 2}</span>
+                        <span>&bull;</span>
+                        <span>{new Date(article.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                      </div>
+                      <Link to={`/articles/${article.id}`} className="block">
+                        <h4 className="text-xl font-bold font-serif leading-snug text-[#161513] dark:text-[#EAE6DC] group-hover:text-red-800 dark:group-hover:text-[#E05252] transition-colors">
+                          {article.title}
+                        </h4>
+                        <p className="mt-2 text-sm text-[#5C584F] dark:text-[#9A968B] line-clamp-2 font-serif leading-relaxed">
+                          {article.preview}
+                        </p>
+                      </Link>
+                      <div className="mt-3 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-[#5C584F] dark:text-[#9A968B]">
+                        <span>{article.author}</span>
+                        <span>{article.readTime || calculateReadTime(article.content)} min</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </aside>
+            </div>
+
+            {/* Second Fold: 3-Column Editorial Index */}
+            {archiveGrid.length > 0 && (
+              <div className="pt-12">
+                <div className="flex items-center justify-between mb-8">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#161513] dark:text-[#EAE6DC]">
+                    From the Archive
+                  </h3>
+                  <Link
+                    to="/articles"
+                    className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#161513] dark:text-[#EAE6DC] hover:text-red-800 dark:hover:text-[#E05252]"
+                  >
+                    Browse Full Archive <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-8 md:gap-0 md:divide-x divide-[#D8D3C8] dark:divide-[#262522]">
+                  {archiveGrid.map((article, idx) => (
+                    <article
+                      key={article.id}
+                      className={`group flex flex-col justify-between ${idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'}`}
+                    >
+                      <div>
+                        <span className="font-serif text-3xl font-bold text-[#D8D3C8] dark:text-[#32312D] block mb-3">
+                          0{idx + 5}
+                        </span>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-red-800 dark:text-[#E05252] mb-2">
+                          {new Date(article.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </p>
+                        <Link to={`/articles/${article.id}`} className="block">
+                          <h4 className="text-2xl font-bold font-serif leading-snug text-[#161513] dark:text-[#EAE6DC] group-hover:text-red-800 dark:group-hover:text-[#E05252] transition-colors">
+                            {article.title}
+                          </h4>
+                          <p className="mt-3 text-sm text-[#5C584F] dark:text-[#9A968B] line-clamp-3 font-serif leading-relaxed">
+                            {article.preview}
+                          </p>
+                        </Link>
+                      </div>
+                      <div className="mt-6 pt-4 border-t border-[#D8D3C8] dark:border-[#262522] flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-[#5C584F] dark:text-[#9A968B]">
+                        <span className="text-[#161513] dark:text-[#EAE6DC]">{article.author}</span>
+                        <span className="flex items-center gap-3">
+                          <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{article.views || 0}</span>
+                          <span className="flex items-center gap-1"><Heart className="h-3 w-3" />{article.likedBy?.length || 0}</span>
+                        </span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
             )}
-          </div>
+          </>
         )}
       </section>
 
-      {/* Call to Action */}
-      <section className="px-4 sm:px-6 lg:px-8 pb-20">
-        <div className="max-w-6xl mx-auto rounded-3xl bg-[#141413] dark:bg-[#16181C] border border-transparent dark:border-[#272A30] px-8 py-14 sm:p-16 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+      {/* Editorial Callout Band */}
+      <section className="border-t-2 border-[#161513] dark:border-[#32312D] bg-[#161513] dark:bg-[#171715] text-white">
+        <div className="max-w-7xl mx-auto py-14 px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-bold font-serif tracking-tight text-white">
-              Ready to share your voice?
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E05252] mb-2">
+              Call for Submissions
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold font-serif tracking-tight">
+              Have something worth questioning?
             </h2>
-            <p className="mt-2 text-base sm:text-lg text-[#B8B4AC] font-serif italic">
-              Join our community of young writers advocating for change.
+            <p className="mt-2 font-serif italic text-[#B8B3A7]">
+              Sign in as a reader, join the discussion, or apply to publish your essay.
             </p>
           </div>
           <Link
             to="/login"
-            className="inline-flex items-center justify-center px-7 py-3.5 rounded-full text-sm font-semibold text-[#141413] bg-white hover:bg-[#F8F7F4] transition-colors shrink-0"
+            className="inline-flex items-center justify-center px-8 py-3.5 border border-white text-xs font-bold uppercase tracking-[0.18em] text-[#161513] bg-white hover:bg-[#FAF8F5] transition-colors shrink-0"
           >
-            <BookOpen className="w-4 h-4 mr-2.5" />
-            Start Reading
+            Join Voices Rising
           </Link>
         </div>
       </section>

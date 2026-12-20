@@ -243,53 +243,53 @@ export default function Admin() {
   });
 
   return (
-    <div className="bg-[#F8F7F4] dark:bg-[#0E0F11] min-h-screen py-14 sm:py-20 px-4 sm:px-6 lg:px-8 transition-colors">
+    <div className="bg-[#FAF8F5] dark:bg-[#111110] min-h-screen py-14 sm:py-20 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-12 border-b border-[#E6E2DA] dark:border-[#272A30] pb-6 gap-4">
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#141413] dark:text-[#F2EFE9] font-serif tracking-tight">Admin Dashboard</h1>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-12 border-b border-[#D8D3C8] dark:border-[#32312D] pb-6 gap-4">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#161513] dark:text-[#EAE6DC] font-serif tracking-tight">Admin Dashboard</h1>
           
           <div className="flex space-x-4 overflow-x-auto pb-2 sm:pb-0 w-full">
             <button
               onClick={() => setActiveTab('articles')}
-              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'articles' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] hover:border-zinc-300'}`}
+              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'articles' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] hover:border-zinc-300'}`}
             >
               <FileText className="w-4 h-4 mr-2" /> Articles
             </button>
             <button
               onClick={() => setActiveTab('readers')}
-              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'readers' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] hover:border-zinc-300'}`}
+              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'readers' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] hover:border-zinc-300'}`}
             >
               <Users className="w-4 h-4 mr-2" /> Readers
             </button>
             <button
               onClick={() => setActiveTab('requests')}
-              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'requests' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] hover:border-zinc-300'}`}
+              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'requests' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] hover:border-zinc-300'}`}
             >
               <Bell className="w-4 h-4 mr-2" /> Requests
               {requests.length > 0 && (
-                <span className="ml-2 bg-red-700 dark:bg-red-500 text-white py-0.5 px-2 rounded-full text-[10px]">
+                <span className="ml-2 bg-red-700 dark:bg-red-500 text-white py-0.5 px-2  text-[10px]">
                   {requests.length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('writer_applications')}
-              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'writer_applications' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] hover:border-zinc-300'}`}
+              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'writer_applications' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] hover:border-zinc-300'}`}
             >
               <FileText className="w-4 h-4 mr-2" /> Writer Apps
               {writerApplications.filter(app => app.status === 'pending').length > 0 && (
-                <span className="ml-2 bg-red-700 dark:bg-red-500 text-white py-0.5 px-2 rounded-full text-[10px]">
+                <span className="ml-2 bg-red-700 dark:bg-red-500 text-white py-0.5 px-2  text-[10px]">
                   {writerApplications.filter(app => app.status === 'pending').length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('reports')}
-              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'reports' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] hover:border-zinc-300'}`}
+              className={`flex items-center px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors border-b-2 whitespace-nowrap shrink-0 ${activeTab === 'reports' ? 'border-red-700 dark:border-red-400 text-red-700 dark:text-red-400' : 'border-transparent text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] hover:border-zinc-300'}`}
             >
               <Flag className="w-4 h-4 mr-2" /> Reports
               {commentReports.filter(r => r.status === 'pending').length > 0 && (
-                <span className="ml-2 bg-red-700 dark:bg-red-500 text-white py-0.5 px-2 rounded-full text-[10px]">
+                <span className="ml-2 bg-red-700 dark:bg-red-500 text-white py-0.5 px-2  text-[10px]">
                   {commentReports.filter(r => r.status === 'pending').length}
                 </span>
               )}
@@ -308,7 +308,7 @@ export default function Admin() {
                     className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-colors border rounded-none whitespace-nowrap shrink-0 ${
                       articleFilter === filter 
                         ? 'border-transparent bg-red-700 dark:bg-red-500 text-white rounded-full' 
-                        : 'border-[#E6E2DA] dark:border-[#272A30] text-[#141413] dark:text-[#F2EFE9] bg-white dark:bg-[#16181C] hover:border-[#141413] dark:hover:border-[#9C9A93] rounded-full'
+                        : 'border-[#D8D3C8] dark:border-[#32312D] text-[#161513] dark:text-[#EAE6DC] bg-white dark:bg-[#171715] hover:border-[#161513] dark:hover:border-[#9A968B] rounded-full'
                     }`}
                   >
                     {filter}
@@ -317,7 +317,7 @@ export default function Admin() {
               </div>
               <button
                 onClick={() => { setIsAdding(true); setEditForm({ published: false, status: 'draft' }); setTagsInput(''); }}
-                className="inline-flex items-center px-6 py-3 text-xs font-semibold rounded-full text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90"
+                className="inline-flex items-center px-6 py-3 text-xs font-semibold  text-white bg-[#161513] dark:bg-[#EAE6DC] dark:text-[#111110] hover:opacity-90"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 New Article
@@ -325,50 +325,50 @@ export default function Admin() {
             </div>
 
             {(isAdding || isEditing) && (
-              <div className="bg-white dark:bg-[#16181C] rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] shadow-sm p-7 sm:p-9 mb-10">
-                <h2 className="text-2xl font-bold text-[#141413] dark:text-[#F2EFE9] mb-6 font-serif tracking-tight">
+              <div className="bg-white dark:bg-[#171715] rounded-none border border-[#D8D3C8] dark:border-[#32312D]  p-7 sm:p-9 mb-10">
+                <h2 className="text-2xl font-bold text-[#161513] dark:text-[#EAE6DC] mb-6 font-serif tracking-tight">
                   {isAdding ? 'Add New Article' : 'Edit Article'}
                 </h2>
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#141413] dark:text-[#F2EFE9] mb-2">Title</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#161513] dark:text-[#EAE6DC] mb-2">Title</label>
                     <input
                       type="text"
                       value={editForm.title || ''}
                       onChange={e => setEditForm({ ...editForm, title: e.target.value })}
-                      className="block w-full border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-xl"
+                      className="block w-full border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#141413] dark:text-[#F2EFE9] mb-2">Author</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#161513] dark:text-[#EAE6DC] mb-2">Author</label>
                     <input
                       type="text"
                       value={editForm.author || ''}
                       onChange={e => setEditForm({ ...editForm, author: e.target.value })}
-                      className="block w-full border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-xl"
+                      className="block w-full border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#141413] dark:text-[#F2EFE9] mb-2">Preview</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#161513] dark:text-[#EAE6DC] mb-2">Preview</label>
                     <textarea
                       value={editForm.preview || ''}
                       onChange={e => setEditForm({ ...editForm, preview: e.target.value })}
                       rows={2}
-                      className="block w-full border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-xl"
+                      className="block w-full border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#141413] dark:text-[#F2EFE9] mb-2">Tags (comma separated)</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#161513] dark:text-[#EAE6DC] mb-2">Tags (comma separated)</label>
                     <input
                       type="text"
                       value={tagsInput}
                       onChange={e => setTagsInput(e.target.value)}
                       placeholder="e.g. human rights, education, youth"
-                      className="block w-full border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-xl"
+                      className="block w-full border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#141413] dark:text-[#F2EFE9] mb-2">Content (Markdown Supported)</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#161513] dark:text-[#EAE6DC] mb-2">Content (Markdown Supported)</label>
                     <div className="prose-zinc max-w-none">
                       <SimpleMdeEditor
                         value={editForm.content || ''}
@@ -388,20 +388,20 @@ export default function Admin() {
                       onChange={e => setEditForm({ ...editForm, published: e.target.checked, status: e.target.checked ? 'published' : 'draft' })}
                       className="h-4 w-4 text-red-700 dark:text-red-400 focus:ring-red-800 border-zinc-900 rounded-none bg-transparent"
                     />
-                    <label htmlFor="published" className="ml-3 block text-[10px] font-bold uppercase tracking-widest text-[#141413] dark:text-[#F2EFE9]">
+                    <label htmlFor="published" className="ml-3 block text-[10px] font-bold uppercase tracking-widest text-[#161513] dark:text-[#EAE6DC]">
                       Published
                     </label>
                   </div>
                   <div className="flex justify-end gap-3 mt-8">
                     <button
                       onClick={() => { setIsAdding(false); setIsEditing(null); setEditForm({}); setTagsInput(''); }}
-                      className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-[#141413] dark:text-[#F2EFE9] bg-transparent hover:bg-zinc-100"
+                      className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-[#161513] dark:text-[#EAE6DC] bg-transparent hover:bg-zinc-100"
                     >
                       <X className="h-4 w-4 mr-2" /> Cancel
                     </button>
                     <button
                       onClick={isAdding ? handleAdd : handleSave}
-                      className="inline-flex items-center px-6 py-3 text-xs font-semibold rounded-full text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90"
+                      className="inline-flex items-center px-6 py-3 text-xs font-semibold  text-white bg-[#161513] dark:bg-[#EAE6DC] dark:text-[#111110] hover:opacity-90"
                     >
                       <Check className="h-4 w-4 mr-2" /> Save
                     </button>
@@ -410,38 +410,38 @@ export default function Admin() {
               </div>
             )}
 
-            <div className="bg-white dark:bg-[#16181C] rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] shadow-sm overflow-x-auto">
-              <table className="min-w-full divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
-                <thead className="bg-[#F8F7F4] dark:bg-[#0E0F11] border-b border-[#E6E2DA] dark:border-[#272A30]">
+            <div className="bg-white dark:bg-[#171715] rounded-none border border-[#D8D3C8] dark:border-[#32312D]  overflow-x-auto">
+              <table className="min-w-full divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
+                <thead className="bg-[#FAF8F5] dark:bg-[#111110] border-b border-[#D8D3C8] dark:border-[#32312D]">
                   <tr>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Title</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Author</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Date</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Status</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Title</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Author</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Date</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Status</th>
                     <th scope="col" className="relative px-6 py-4"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="bg-transparent divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
+                <tbody className="bg-transparent divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
                   {articlesLoading ? (
-                    <tr><td colSpan={5} className="px-6 py-8 text-center text-sm text-[#63615C] dark:text-[#9C9A93] font-serif italic">Loading...</td></tr>
+                    <tr><td colSpan={5} className="px-6 py-8 text-center text-sm text-[#5C584F] dark:text-[#9A968B] font-serif italic">Loading...</td></tr>
                   ) : filteredArticles.map((article) => {
                     const status = article.status || (article.published ? 'published' : 'draft');
                     return (
-                    <tr key={article.id} className="hover:bg-[#F8F7F4] dark:hover:bg-white/5 transition-colors">
-                      <td className="px-6 py-6 whitespace-nowrap text-sm font-medium text-[#141413] dark:text-[#F2EFE9]">
+                    <tr key={article.id} className="hover:bg-[#FAF8F5] dark:hover:bg-white/5 transition-colors">
+                      <td className="px-6 py-6 whitespace-nowrap text-sm font-medium text-[#161513] dark:text-[#EAE6DC]">
                         <span className="font-serif text-lg font-bold">{article.title}</span>
                         {status === 'rejected' && article.rejectionReason && (
                           <p className="text-xs text-red-700 dark:text-red-400 mt-2 truncate max-w-xs font-serif italic whitespace-normal">Reason: {article.rejectionReason}</p>
                         )}
                       </td>
-                      <td className="px-6 py-6 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#63615C] dark:text-[#9C9A93]">{article.author}</td>
-                      <td className="px-6 py-6 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#63615C] dark:text-[#9C9A93]">{article.date}</td>
-                      <td className="px-6 py-6 whitespace-nowrap text-sm text-[#63615C] dark:text-[#9C9A93]">
+                      <td className="px-6 py-6 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#5C584F] dark:text-[#9A968B]">{article.author}</td>
+                      <td className="px-6 py-6 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#5C584F] dark:text-[#9A968B]">{article.date}</td>
+                      <td className="px-6 py-6 whitespace-nowrap text-sm text-[#5C584F] dark:text-[#9A968B]">
                         <span className={`px-3 py-1 inline-flex text-[10px] font-bold uppercase tracking-widest border rounded-none
-                          ${status === 'published' ? 'border-transparent bg-[#141413] dark:bg-[#F2EFE9] text-white dark:text-[#0E0F11] rounded-full' : 
+                          ${status === 'published' ? 'border-transparent bg-[#161513] dark:bg-[#EAE6DC] text-white dark:text-[#111110] rounded-full' : 
                             status === 'pending' ? 'border-transparent bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 rounded-full' :
                             status === 'rejected' ? 'border-transparent bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 rounded-full' :
-                            'border-transparent bg-[#F8F7F4] dark:bg-white/5 text-[#63615C] dark:text-[#9C9A93] rounded-full'}`}>
+                            'border-transparent bg-[#FAF8F5] dark:bg-white/5 text-[#5C584F] dark:text-[#9A968B] rounded-full'}`}>
                           {status}
                         </span>
                       </td>
@@ -449,7 +449,7 @@ export default function Admin() {
                         <div className="flex justify-end gap-4">
                           {status === 'pending' && (
                             <>
-                              <button onClick={() => handleApproveArticle(article)} className="p-2 text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] transition-colors" title="Approve">
+                              <button onClick={() => handleApproveArticle(article)} className="p-2 text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] transition-colors" title="Approve">
                                 <Check className="h-5 w-5" />
                               </button>
                               <button onClick={() => setRejectingArticleId(article.id)} className="p-2 text-red-700 dark:text-red-400 hover:text-red-900 transition-colors" title="Reject">
@@ -457,7 +457,7 @@ export default function Admin() {
                               </button>
                             </>
                           )}
-                          <button onClick={() => handleEdit(article)} className="p-2 text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] transition-colors">
+                          <button onClick={() => handleEdit(article)} className="p-2 text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] transition-colors">
                             <Edit2 className="h-5 w-5" />
                           </button>
                           <button onClick={() => handleDelete(article.id)} className="p-2 text-red-700 dark:text-red-400 hover:text-red-900 transition-colors">
@@ -473,18 +473,18 @@ export default function Admin() {
 
             {rejectingArticleId && (
               <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-                <div className="bg-white dark:bg-[#16181C] p-8 rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] shadow-2xl max-w-md w-full">
-                  <h3 className="text-2xl font-bold mb-5 font-serif tracking-tight text-[#141413] dark:text-[#F2EFE9]">Reject Article</h3>
+                <div className="bg-white dark:bg-[#171715] p-8 rounded-none border border-[#D8D3C8] dark:border-[#32312D] shadow-lg max-w-md w-full">
+                  <h3 className="text-2xl font-bold mb-5 font-serif tracking-tight text-[#161513] dark:text-[#EAE6DC]">Reject Article</h3>
                   <textarea
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                     placeholder="Provide a reason for rejection..."
-                    className="w-full border border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 p-3 mb-6 rounded-xl"
+                    className="w-full border border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 p-3 mb-6 rounded-none"
                     rows={3}
                   />
                   <div className="flex justify-end space-x-4">
-                    <button onClick={() => { setRejectingArticleId(null); setRejectReason(''); }} className="px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-[#141413] dark:text-[#F2EFE9] bg-transparent hover:bg-zinc-100">Cancel</button>
-                    <button onClick={() => handleRejectArticle(articles.find(a => a.id === rejectingArticleId)!)} className="px-6 py-3 text-xs font-semibold rounded-full text-white bg-red-700 dark:bg-red-500 hover:bg-red-800">Reject</button>
+                    <button onClick={() => { setRejectingArticleId(null); setRejectReason(''); }} className="px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-[#161513] dark:text-[#EAE6DC] bg-transparent hover:bg-zinc-100">Cancel</button>
+                    <button onClick={() => handleRejectArticle(articles.find(a => a.id === rejectingArticleId)!)} className="px-6 py-3 text-xs font-semibold  text-white bg-red-700 dark:bg-red-500 hover:bg-red-800">Reject</button>
                   </div>
                 </div>
               </div>
@@ -501,12 +501,12 @@ export default function Admin() {
                   placeholder="Search users by name or email..."
                   value={readerSearch}
                   onChange={(e) => setReaderSearch(e.target.value)}
-                  className="block w-full border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-xl"
+                  className="block w-full border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-none"
                 />
               </div>
               <button
                 onClick={() => setIsAddingReader(true)}
-                className="inline-flex items-center px-6 py-3 text-xs font-semibold rounded-full text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90"
+                className="inline-flex items-center px-6 py-3 text-xs font-semibold  text-white bg-[#161513] dark:bg-[#EAE6DC] dark:text-[#111110] hover:opacity-90"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 New User
@@ -514,25 +514,25 @@ export default function Admin() {
             </div>
 
             {isAddingReader && (
-              <div className="bg-white dark:bg-[#16181C] rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] shadow-sm p-7 sm:p-9 mb-10 max-w-md">
-                <h2 className="text-2xl font-bold text-[#141413] dark:text-[#F2EFE9] mb-5 font-serif tracking-tight">Add New User</h2>
+              <div className="bg-white dark:bg-[#171715] rounded-none border border-[#D8D3C8] dark:border-[#32312D]  p-7 sm:p-9 mb-10 max-w-md">
+                <h2 className="text-2xl font-bold text-[#161513] dark:text-[#EAE6DC] mb-5 font-serif tracking-tight">Add New User</h2>
                 {readerError && <p className="text-red-700 dark:text-red-400 text-[10px] font-bold uppercase tracking-widest mb-6">{readerError}</p>}
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#141413] dark:text-[#F2EFE9] mb-2">Email Address</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#161513] dark:text-[#EAE6DC] mb-2">Email Address</label>
                     <input
                       type="email"
                       value={readerForm.email}
                       onChange={e => setReaderForm({ ...readerForm, email: e.target.value })}
-                      className="block w-full border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-xl"
+                      className="block w-full border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#141413] dark:text-[#F2EFE9] mb-2">Role</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#161513] dark:text-[#EAE6DC] mb-2">Role</label>
                     <select
                       value={readerForm.role}
                       onChange={e => setReaderForm({ ...readerForm, role: e.target.value as 'reader' | 'writer' })}
-                      className="block w-full border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-xl"
+                      className="block w-full border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-3 border rounded-none"
                     >
                       <option value="reader">Reader</option>
                       <option value="writer">Writer</option>
@@ -541,13 +541,13 @@ export default function Admin() {
                   <div className="flex justify-end gap-3 mt-8">
                     <button
                       onClick={() => { setIsAddingReader(false); setReaderForm({ email: '', role: 'reader' }); setReaderError(''); }}
-                      className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-[#141413] dark:text-[#F2EFE9] bg-transparent hover:bg-zinc-100"
+                      className="inline-flex items-center px-6 py-3 border border-zinc-900 text-xs font-bold uppercase tracking-widest rounded-none text-[#161513] dark:text-[#EAE6DC] bg-transparent hover:bg-zinc-100"
                     >
                       <X className="h-4 w-4 mr-2" /> Cancel
                     </button>
                     <button
                       onClick={handleAddReader}
-                      className="inline-flex items-center px-6 py-3 text-xs font-semibold rounded-full text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90"
+                      className="inline-flex items-center px-6 py-3 text-xs font-semibold  text-white bg-[#161513] dark:bg-[#EAE6DC] dark:text-[#111110] hover:opacity-90"
                     >
                       <Check className="h-4 w-4 mr-2" /> Save User
                     </button>
@@ -556,42 +556,42 @@ export default function Admin() {
               </div>
             )}
 
-            <div className="bg-white dark:bg-[#16181C] rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] shadow-sm overflow-x-auto max-w-4xl">
-              <table className="min-w-full divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
-                <thead className="bg-[#F8F7F4] dark:bg-[#0E0F11] border-b border-[#E6E2DA] dark:border-[#272A30]">
+            <div className="bg-white dark:bg-[#171715] rounded-none border border-[#D8D3C8] dark:border-[#32312D]  overflow-x-auto max-w-4xl">
+              <table className="min-w-full divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
+                <thead className="bg-[#FAF8F5] dark:bg-[#111110] border-b border-[#D8D3C8] dark:border-[#32312D]">
                   <tr>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">User</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Role</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">User</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Role</th>
                     <th scope="col" className="relative px-6 py-4"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="bg-transparent divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
+                <tbody className="bg-transparent divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
                   {readersLoading ? (
-                    <tr><td colSpan={3} className="px-6 py-8 text-center text-sm text-[#63615C] dark:text-[#9C9A93] font-serif italic">Loading...</td></tr>
+                    <tr><td colSpan={3} className="px-6 py-8 text-center text-sm text-[#5C584F] dark:text-[#9A968B] font-serif italic">Loading...</td></tr>
                   ) : filteredReaders.map((reader) => (
-                    <tr key={reader.id} className="hover:bg-[#F8F7F4] dark:hover:bg-white/5 transition-colors">
+                    <tr key={reader.id} className="hover:bg-[#FAF8F5] dark:hover:bg-white/5 transition-colors">
                       <td className="px-6 py-6 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10">
                             {reader.photoURL ? (
-                              <img className="h-10 w-10 rounded-full object-cover border border-[#E6E2DA] dark:border-[#272A30]" src={reader.photoURL} alt="" referrerPolicy="no-referrer" />
+                              <img className="h-10 w-10  object-cover border border-[#D8D3C8] dark:border-[#32312D]" src={reader.photoURL} alt="" referrerPolicy="no-referrer" />
                             ) : (
-                              <div className="h-10 w-10 rounded-full border border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] flex items-center justify-center">
-                                <span className="text-[#141413] dark:text-[#F2EFE9] font-bold font-serif">{reader.displayName ? reader.displayName.charAt(0).toUpperCase() : reader.email.charAt(0).toUpperCase()}</span>
+                              <div className="h-10 w-10  border border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] flex items-center justify-center">
+                                <span className="text-[#161513] dark:text-[#EAE6DC] font-bold font-serif">{reader.displayName ? reader.displayName.charAt(0).toUpperCase() : reader.email.charAt(0).toUpperCase()}</span>
                               </div>
                             )}
                           </div>
                           <div className="ml-4">
-                            <div className="text-sm font-bold font-serif text-[#141413] dark:text-[#F2EFE9]">{reader.displayName || 'Unknown Name'}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest text-[#63615C] dark:text-[#9C9A93]">{reader.email}</div>
+                            <div className="text-sm font-bold font-serif text-[#161513] dark:text-[#EAE6DC]">{reader.displayName || 'Unknown Name'}</div>
+                            <div className="text-[10px] font-bold uppercase tracking-widest text-[#5C584F] dark:text-[#9A968B]">{reader.email}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-6 whitespace-nowrap text-sm text-[#63615C] dark:text-[#9C9A93]">
+                      <td className="px-6 py-6 whitespace-nowrap text-sm text-[#5C584F] dark:text-[#9A968B]">
                         <select
                           value={reader.role || 'reader'}
                           onChange={(e) => updateReaderRole(reader.email.toLowerCase(), e.target.value as 'reader' | 'writer')}
-                          className="rounded-none border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-2 border rounded-lg"
+                          className="rounded-none border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-2 border rounded-none"
                         >
                           <option value="reader">Reader</option>
                           <option value="writer">Writer</option>
@@ -615,50 +615,50 @@ export default function Admin() {
         {activeTab === 'requests' && (
           <>
             <div className="mb-12">
-              <h2 className="text-2xl font-bold text-[#141413] dark:text-[#F2EFE9] font-serif tracking-tight">Pending Access Requests</h2>
-              <p className="text-sm text-[#63615C] dark:text-[#9C9A93] mt-2 font-serif italic">Users who have signed in and are waiting for approval to comment.</p>
+              <h2 className="text-2xl font-bold text-[#161513] dark:text-[#EAE6DC] font-serif tracking-tight">Pending Access Requests</h2>
+              <p className="text-sm text-[#5C584F] dark:text-[#9A968B] mt-2 font-serif italic">Users who have signed in and are waiting for approval to comment.</p>
             </div>
 
-            <div className="bg-white dark:bg-[#16181C] rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] shadow-sm overflow-x-auto max-w-4xl">
-              <table className="min-w-full divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
-                <thead className="bg-[#F8F7F4] dark:bg-[#0E0F11] border-b border-[#E6E2DA] dark:border-[#272A30]">
+            <div className="bg-white dark:bg-[#171715] rounded-none border border-[#D8D3C8] dark:border-[#32312D]  overflow-x-auto max-w-4xl">
+              <table className="min-w-full divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
+                <thead className="bg-[#FAF8F5] dark:bg-[#111110] border-b border-[#D8D3C8] dark:border-[#32312D]">
                   <tr>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Name</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Email</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Date Requested</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Name</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Email</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Date Requested</th>
                     <th scope="col" className="relative px-6 py-4"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="bg-transparent divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
+                <tbody className="bg-transparent divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
                   {requestsLoading ? (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#63615C] dark:text-[#9C9A93] font-serif italic">Loading...</td></tr>
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#5C584F] dark:text-[#9A968B] font-serif italic">Loading...</td></tr>
                   ) : requests.length === 0 ? (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#63615C] dark:text-[#9C9A93] font-serif italic">No pending requests.</td></tr>
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#5C584F] dark:text-[#9A968B] font-serif italic">No pending requests.</td></tr>
                   ) : requests.map((request) => (
-                    <tr key={request.id} className="hover:bg-[#F8F7F4] dark:hover:bg-white/5 transition-colors">
+                    <tr key={request.id} className="hover:bg-[#FAF8F5] dark:hover:bg-white/5 transition-colors">
                       <td className="px-6 py-6 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10">
                             {request.photoURL ? (
-                              <img className="h-10 w-10 rounded-full object-cover border border-[#E6E2DA] dark:border-[#272A30]" src={request.photoURL} alt="" referrerPolicy="no-referrer" />
+                              <img className="h-10 w-10  object-cover border border-[#D8D3C8] dark:border-[#32312D]" src={request.photoURL} alt="" referrerPolicy="no-referrer" />
                             ) : (
-                              <div className="h-10 w-10 rounded-full border border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] flex items-center justify-center">
-                                <span className="text-[#141413] dark:text-[#F2EFE9] font-bold font-serif">{request.name ? request.name.charAt(0).toUpperCase() : request.email.charAt(0).toUpperCase()}</span>
+                              <div className="h-10 w-10  border border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] flex items-center justify-center">
+                                <span className="text-[#161513] dark:text-[#EAE6DC] font-bold font-serif">{request.name ? request.name.charAt(0).toUpperCase() : request.email.charAt(0).toUpperCase()}</span>
                               </div>
                             )}
                           </div>
                           <div className="ml-4">
-                            <div className="text-sm font-bold font-serif text-[#141413] dark:text-[#F2EFE9]">{request.name}</div>
+                            <div className="text-sm font-bold font-serif text-[#161513] dark:text-[#EAE6DC]">{request.name}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-6 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#63615C] dark:text-[#9C9A93]">{request.email}</td>
-                      <td className="px-6 py-6 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#63615C] dark:text-[#9C9A93]">
+                      <td className="px-6 py-6 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#5C584F] dark:text-[#9A968B]">{request.email}</td>
+                      <td className="px-6 py-6 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#5C584F] dark:text-[#9A968B]">
                         {new Date(request.date).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-6 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex justify-end gap-4">
-                          <button onClick={() => handleApproveRequest(request)} className="p-2 text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] transition-colors" title="Approve">
+                          <button onClick={() => handleApproveRequest(request)} className="p-2 text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] transition-colors" title="Approve">
                             <Check className="h-5 w-5" />
                           </button>
                           <button onClick={() => handleDenyRequest(request.email)} className="p-2 text-red-700 dark:text-red-400 hover:text-red-900 transition-colors" title="Deny">
@@ -677,50 +677,50 @@ export default function Admin() {
         {activeTab === 'writer_applications' && (
           <>
             <div className="mb-12">
-              <h2 className="text-2xl font-bold text-[#141413] dark:text-[#F2EFE9] font-serif tracking-tight">Writer Applications</h2>
-              <p className="text-sm text-[#63615C] dark:text-[#9C9A93] mt-2 font-serif italic">Review applications from readers who want to become writers.</p>
+              <h2 className="text-2xl font-bold text-[#161513] dark:text-[#EAE6DC] font-serif tracking-tight">Writer Applications</h2>
+              <p className="text-sm text-[#5C584F] dark:text-[#9A968B] mt-2 font-serif italic">Review applications from readers who want to become writers.</p>
             </div>
 
-            <div className="bg-white dark:bg-[#16181C] rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] shadow-sm overflow-x-auto max-w-5xl">
-              <table className="min-w-full divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
-                <thead className="bg-[#F8F7F4] dark:bg-[#0E0F11] border-b border-[#E6E2DA] dark:border-[#272A30]">
+            <div className="bg-white dark:bg-[#171715] rounded-none border border-[#D8D3C8] dark:border-[#32312D]  overflow-x-auto max-w-5xl">
+              <table className="min-w-full divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
+                <thead className="bg-[#FAF8F5] dark:bg-[#111110] border-b border-[#D8D3C8] dark:border-[#32312D]">
                   <tr>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">User</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Reason</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Status</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">User</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Reason</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Status</th>
                     <th scope="col" className="relative px-6 py-4"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="bg-transparent divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
+                <tbody className="bg-transparent divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
                   {writerApplicationsLoading ? (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#63615C] dark:text-[#9C9A93] font-serif italic">Loading...</td></tr>
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#5C584F] dark:text-[#9A968B] font-serif italic">Loading...</td></tr>
                   ) : writerApplications.length === 0 ? (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#63615C] dark:text-[#9C9A93] font-serif italic">No writer applications.</td></tr>
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#5C584F] dark:text-[#9A968B] font-serif italic">No writer applications.</td></tr>
                   ) : writerApplications.map((app) => (
-                    <tr key={app.id} className="hover:bg-[#F8F7F4] dark:hover:bg-white/5 transition-colors">
+                    <tr key={app.id} className="hover:bg-[#FAF8F5] dark:hover:bg-white/5 transition-colors">
                       <td className="px-6 py-6 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10">
                             {app.photoURL ? (
-                              <img className="h-10 w-10 rounded-full object-cover border border-[#E6E2DA] dark:border-[#272A30]" src={app.photoURL} alt="" referrerPolicy="no-referrer" />
+                              <img className="h-10 w-10  object-cover border border-[#D8D3C8] dark:border-[#32312D]" src={app.photoURL} alt="" referrerPolicy="no-referrer" />
                             ) : (
-                              <div className="h-10 w-10 rounded-full border border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] flex items-center justify-center">
-                                <span className="text-[#141413] dark:text-[#F2EFE9] font-bold font-serif">{app.name ? app.name.charAt(0).toUpperCase() : app.email.charAt(0).toUpperCase()}</span>
+                              <div className="h-10 w-10  border border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] flex items-center justify-center">
+                                <span className="text-[#161513] dark:text-[#EAE6DC] font-bold font-serif">{app.name ? app.name.charAt(0).toUpperCase() : app.email.charAt(0).toUpperCase()}</span>
                               </div>
                             )}
                           </div>
                           <div className="ml-4">
-                            <div className="text-sm font-bold font-serif text-[#141413] dark:text-[#F2EFE9]">{app.name}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest text-[#63615C] dark:text-[#9C9A93]">{app.email}</div>
+                            <div className="text-sm font-bold font-serif text-[#161513] dark:text-[#EAE6DC]">{app.name}</div>
+                            <div className="text-[10px] font-bold uppercase tracking-widest text-[#5C584F] dark:text-[#9A968B]">{app.email}</div>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-6 text-sm text-[#23221F] dark:text-[#E8E4DC] max-w-md font-serif leading-relaxed">
                         <p className="line-clamp-3">{app.reason}</p>
                       </td>
-                      <td className="px-6 py-6 whitespace-nowrap text-sm text-[#63615C] dark:text-[#9C9A93]">
+                      <td className="px-6 py-6 whitespace-nowrap text-sm text-[#5C584F] dark:text-[#9A968B]">
                         <span className={`px-3 py-1 inline-flex text-[10px] font-bold uppercase tracking-widest border rounded-none
-                          ${app.status === 'approved' ? 'border-transparent bg-[#141413] dark:bg-[#F2EFE9] text-white dark:text-[#0E0F11] rounded-full' : 
+                          ${app.status === 'approved' ? 'border-transparent bg-[#161513] dark:bg-[#EAE6DC] text-white dark:text-[#111110] rounded-full' : 
                             app.status === 'pending' ? 'border-transparent bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 rounded-full' :
                             'border-transparent bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 rounded-full'}`}>
                           {app.status}
@@ -729,7 +729,7 @@ export default function Admin() {
                       <td className="px-6 py-6 whitespace-nowrap text-right text-sm font-medium">
                         {app.status === 'pending' && (
                           <div className="flex justify-end gap-4">
-                            <button onClick={() => handleApproveWriterApplication(app)} className="p-2 text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] transition-colors" title="Approve">
+                            <button onClick={() => handleApproveWriterApplication(app)} className="p-2 text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] transition-colors" title="Approve">
                               <Check className="h-5 w-5" />
                             </button>
                             <button onClick={() => handleRejectWriterApplication(app.email)} className="p-2 text-red-700 dark:text-red-400 hover:text-red-900 transition-colors" title="Reject">
@@ -748,44 +748,44 @@ export default function Admin() {
         {activeTab === 'reports' && (
           <>
             <div className="mb-12">
-              <h2 className="text-2xl font-bold text-[#141413] dark:text-[#F2EFE9] font-serif tracking-tight">Reported Comments</h2>
-              <p className="text-sm text-[#63615C] dark:text-[#9C9A93] mt-2 font-serif italic">Review flagged comments and dismiss or remove them.</p>
+              <h2 className="text-2xl font-bold text-[#161513] dark:text-[#EAE6DC] font-serif tracking-tight">Reported Comments</h2>
+              <p className="text-sm text-[#5C584F] dark:text-[#9A968B] mt-2 font-serif italic">Review flagged comments and dismiss or remove them.</p>
             </div>
 
-            <div className="bg-white dark:bg-[#16181C] rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] shadow-sm overflow-x-auto max-w-6xl">
-              <table className="min-w-full divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
-                <thead className="bg-[#F8F7F4] dark:bg-[#0E0F11] border-b border-[#E6E2DA] dark:border-[#272A30]">
+            <div className="bg-white dark:bg-[#171715] rounded-none border border-[#D8D3C8] dark:border-[#32312D]  overflow-x-auto max-w-6xl">
+              <table className="min-w-full divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
+                <thead className="bg-[#FAF8F5] dark:bg-[#111110] border-b border-[#D8D3C8] dark:border-[#32312D]">
                   <tr>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Comment</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Reason</th>
-                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#141413] dark:text-[#F2EFE9] uppercase tracking-widest">Status</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Comment</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Reason</th>
+                    <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-[#161513] dark:text-[#EAE6DC] uppercase tracking-widest">Status</th>
                     <th scope="col" className="relative px-6 py-4"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="bg-transparent divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
+                <tbody className="bg-transparent divide-y divide-[#D8D3C8] dark:divide-[#32312D]">
                   {reportsLoading ? (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#63615C] dark:text-[#9C9A93] font-serif italic">Loading...</td></tr>
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#5C584F] dark:text-[#9A968B] font-serif italic">Loading...</td></tr>
                   ) : commentReports.length === 0 ? (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#63615C] dark:text-[#9C9A93] font-serif italic">No reported comments.</td></tr>
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-sm text-[#5C584F] dark:text-[#9A968B] font-serif italic">No reported comments.</td></tr>
                   ) : commentReports.map((report) => (
-                    <tr key={report.id} className="hover:bg-[#F8F7F4] dark:hover:bg-white/5 transition-colors">
-                      <td className="px-6 py-6 text-sm text-[#141413] dark:text-[#F2EFE9] max-w-md">
+                    <tr key={report.id} className="hover:bg-[#FAF8F5] dark:hover:bg-white/5 transition-colors">
+                      <td className="px-6 py-6 text-sm text-[#161513] dark:text-[#EAE6DC] max-w-md">
                         <p className="font-serif italic line-clamp-3">"{report.commentText}"</p>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#63615C] dark:text-[#9C9A93] mt-2">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#5C584F] dark:text-[#9A968B] mt-2">
                           By {report.commentAuthorName} {report.articleTitle ? `on "${report.articleTitle}"` : ''}
                         </p>
                       </td>
                       <td className="px-6 py-6 text-sm text-[#23221F] dark:text-[#E8E4DC] max-w-xs font-serif">
                         <p>{report.reason}</p>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#63615C] dark:text-[#9C9A93] mt-2">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#5C584F] dark:text-[#9A968B] mt-2">
                           Flagged by {report.reporterName} &bull; {new Date(report.createdAt).toLocaleDateString()}
                         </p>
                       </td>
-                      <td className="px-6 py-6 whitespace-nowrap text-sm text-[#63615C] dark:text-[#9C9A93]">
+                      <td className="px-6 py-6 whitespace-nowrap text-sm text-[#5C584F] dark:text-[#9A968B]">
                         <span className={`px-3 py-1 inline-flex text-[10px] font-bold uppercase tracking-widest border rounded-none
-                          ${report.status === 'resolved' ? 'border-transparent bg-[#141413] dark:bg-[#F2EFE9] text-white dark:text-[#0E0F11] rounded-full' :
+                          ${report.status === 'resolved' ? 'border-transparent bg-[#161513] dark:bg-[#EAE6DC] text-white dark:text-[#111110] rounded-full' :
                             report.status === 'pending' ? 'border-transparent bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 rounded-full' :
-                            'border-transparent bg-[#F8F7F4] dark:bg-white/5 text-[#63615C] dark:text-[#9C9A93] rounded-full'}`}>
+                            'border-transparent bg-[#FAF8F5] dark:bg-white/5 text-[#5C584F] dark:text-[#9A968B] rounded-full'}`}>
                           {report.status}
                         </span>
                       </td>
@@ -795,7 +795,7 @@ export default function Admin() {
                             <>
                               <button
                                 onClick={() => handleDismissReport(report.id)}
-                                className="p-2 text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:text-[#F2EFE9] transition-colors"
+                                className="p-2 text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:text-[#EAE6DC] transition-colors"
                                 title="Dismiss Report"
                               >
                                 <Check className="h-5 w-5" />

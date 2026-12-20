@@ -2,80 +2,77 @@ import { Mail, MapPin, Phone } from 'lucide-react';
 
 export default function About() {
   return (
-    <div className="bg-[#F8F7F4] dark:bg-[#0E0F11] min-h-screen py-16 sm:py-24 px-4 sm:px-6 lg:px-8 transition-colors">
+    <div className="bg-[#FAF8F5] dark:bg-[#111110] min-h-screen py-14 sm:py-20 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-3xl mx-auto">
-        <div className="text-center mb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-700 dark:text-red-400 mb-3">
-            Our Story
+        <header className="text-center pb-10 mb-12 border-b-2 border-[#161513] dark:border-[#EAE6DC]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-red-800 dark:text-[#E05252] mb-3">
+            About the Publication
           </p>
-          <h1 className="text-4xl sm:text-6xl font-bold font-serif tracking-tight text-[#141413] dark:text-[#F2EFE9]">
-            About Voices Rising
+          <h1 className="text-5xl sm:text-6xl font-black font-serif tracking-tight text-[#161513] dark:text-[#EAE6DC]">
+            Our Mission
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-[#63615C] dark:text-[#9C9A93] font-serif italic max-w-2xl mx-auto">
+          <p className="mt-5 text-lg text-[#5C584F] dark:text-[#9A968B] font-serif italic max-w-xl mx-auto">
             Empowering the next generation of human rights advocates in India.
           </p>
-        </div>
+        </header>
 
-        <div className="space-y-12">
-          <section className="rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-8 sm:p-10">
-            <h2 className="text-2xl font-bold font-serif text-[#141413] dark:text-[#F2EFE9] mb-4">Our Mission</h2>
-            <p className="text-[#4A4843] dark:text-[#C8C5BD] leading-relaxed mb-4">
+        <div className="space-y-14">
+          <section className="font-serif text-lg leading-[1.8] text-[#272622] dark:text-[#DDD8CC] article-dropcap">
+            <p className="mb-5">
               Voices Rising is a platform dedicated to amplifying the voices of teenagers across India. We believe that young people are not just the leaders of tomorrow, but the changemakers of today. Our mission is to provide a safe, inspiring space for teens to write, reflect, and advocate for human rights issues that matter to them.
             </p>
-            <p className="text-[#4A4843] dark:text-[#C8C5BD] leading-relaxed">
+            <p>
               Through thoughtful articles, discussions, and ideas, the platform encourages young minds to think critically about freedom, equality, digital rights, and social justice in modern India.
             </p>
           </section>
 
-          <section className="rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-8 sm:p-10">
-            <h2 className="text-2xl font-bold font-serif text-[#141413] dark:text-[#F2EFE9] mb-6">Founder</h2>
-            <div className="flex flex-col sm:flex-row items-start gap-6">
+          <section className="border-t border-b border-[#161513] dark:border-[#32312D] py-10">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-800 dark:text-[#E05252] mb-6">
+              Masthead
+            </p>
+            <div className="flex flex-col sm:flex-row items-start gap-8">
               <img
                 src="https://i.postimg.cc/8CmtXyxy/me2.jpg"
                 alt="Ansh Kumar"
-                className="w-28 h-28 rounded-2xl object-cover border border-[#E6E2DA] dark:border-[#272A30] shrink-0"
+                className="w-32 h-32 object-cover grayscale border border-[#161513] dark:border-[#EAE6DC] shrink-0"
                 referrerPolicy="no-referrer"
               />
               <div>
-                <h3 className="text-xl font-bold font-serif text-[#141413] dark:text-[#F2EFE9]">
-                  Ansh Kumar <span className="text-sm font-sans font-normal text-[#63615C] dark:text-[#9C9A93]">&bull; 15 y.o.</span>
-                </h3>
-                <p className="text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-400 mt-1 mb-4">
-                  Founder & Editor-in-Chief
+                <h2 className="text-3xl font-bold font-serif text-[#161513] dark:text-[#EAE6DC]">
+                  Ansh Kumar <span className="text-sm font-sans font-semibold text-[#5C584F] dark:text-[#9A968B]">[16 y.o]</span>
+                </h2>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-800 dark:text-[#E05252] mt-1 mb-4">
+                  Founder &amp; Editor-in-Chief
                 </p>
-                <p className="text-sm sm:text-base text-[#4A4843] dark:text-[#C8C5BD] leading-relaxed mb-3">
+                <p className="font-serif text-[#272622] dark:text-[#DDD8CC] leading-relaxed mb-3">
                   A student, writer, and young thinker from India, Ansh Kumar founded Voices Rising with the vision of giving teenagers a meaningful platform to express their ideas on human rights, society, and digital freedom.
                 </p>
-                <p className="text-sm sm:text-base text-[#4A4843] dark:text-[#C8C5BD] leading-relaxed">
+                <p className="font-serif text-[#272622] dark:text-[#DDD8CC] leading-relaxed">
                   Passionate about learning, writing, and exploring important social issues, he believes that thoughtful dialogue among young people can inspire positive change.
                 </p>
               </div>
             </div>
           </section>
 
-          <section className="rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] bg-white dark:bg-[#16181C] p-8 sm:p-10">
-            <h2 className="text-2xl font-bold font-serif text-[#141413] dark:text-[#F2EFE9] mb-2">Contact Us</h2>
-            <p className="text-sm text-[#63615C] dark:text-[#9C9A93] mb-6">
-              Whether you want to submit an article, collaborate, or simply share your thoughts, feel free to reach out.
+          <section>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C584F] dark:text-[#9A968B] mb-2">
+              Correspondence
             </p>
-            <div className="space-y-4">
-              <div className="flex items-center gap-3.5 text-sm text-[#141413] dark:text-[#F2EFE9]">
-                <span className="h-9 w-9 rounded-full bg-[#F8F7F4] dark:bg-white/5 border border-[#E6E2DA] dark:border-[#272A30] flex items-center justify-center">
-                  <Mail className="h-4 w-4 text-red-700 dark:text-red-400" />
-                </span>
-                <span className="font-medium">anshsxshzb@gmail.com</span>
+            <h2 className="text-2xl font-bold font-serif text-[#161513] dark:text-[#EAE6DC] mb-6">
+              Contact the Editors
+            </h2>
+            <div className="border border-[#161513] dark:border-[#32312D] divide-y divide-[#D8D3C8] dark:divide-[#262522]">
+              <div className="flex items-center gap-4 px-6 py-4 text-sm text-[#161513] dark:text-[#EAE6DC]">
+                <Mail className="h-4 w-4 text-red-800 dark:text-[#E05252] shrink-0" />
+                <span className="font-medium tracking-wide">anshsxshzb@gmail.com</span>
               </div>
-              <div className="flex items-center gap-3.5 text-sm text-[#141413] dark:text-[#F2EFE9]">
-                <span className="h-9 w-9 rounded-full bg-[#F8F7F4] dark:bg-white/5 border border-[#E6E2DA] dark:border-[#272A30] flex items-center justify-center">
-                  <Phone className="h-4 w-4 text-red-700 dark:text-red-400" />
-                </span>
-                <span className="font-medium">+91 95724 00433 (WA)</span>
+              <div className="flex items-center gap-4 px-6 py-4 text-sm text-[#161513] dark:text-[#EAE6DC]">
+                <Phone className="h-4 w-4 text-red-800 dark:text-[#E05252] shrink-0" />
+                <span className="font-medium tracking-wide">+91 95724 00433 (WA)</span>
               </div>
-              <div className="flex items-center gap-3.5 text-sm text-[#141413] dark:text-[#F2EFE9]">
-                <span className="h-9 w-9 rounded-full bg-[#F8F7F4] dark:bg-white/5 border border-[#E6E2DA] dark:border-[#272A30] flex items-center justify-center">
-                  <MapPin className="h-4 w-4 text-red-700 dark:text-red-400" />
-                </span>
-                <span className="font-medium">India</span>
+              <div className="flex items-center gap-4 px-6 py-4 text-sm text-[#161513] dark:text-[#EAE6DC]">
+                <MapPin className="h-4 w-4 text-red-800 dark:text-[#E05252] shrink-0" />
+                <span className="font-medium tracking-wide">India</span>
               </div>
             </div>
           </section>

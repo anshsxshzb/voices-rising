@@ -43,31 +43,24 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showNotifications]);
 
-  // Listen for personal notifications
   useEffect(() => {
     if (notifications.length === 0) return;
-
     const latestNotification = notifications[0];
-
     if (lastSeenNotificationId.current === null) {
       lastSeenNotificationId.current = latestNotification.id;
       return;
     }
-
     if (latestNotification.id !== lastSeenNotificationId.current && !latestNotification.read) {
       lastSeenNotificationId.current = latestNotification.id;
-
       if (permission === 'granted') {
         const title = latestNotification.type === 'approved' ? 'Good News!' :
                       latestNotification.type === 'rejected' ? 'Update on your article' :
                       'New Notification';
-
         const notification = new Notification(title, {
           body: latestNotification.message,
           icon: '/icon-192.png',
           badge: '/icon-192.png'
         });
-
         notification.onclick = () => {
           window.focus();
           notification.close();
@@ -76,28 +69,22 @@ export default function Navbar() {
     }
   }, [notifications, permission]);
 
-  // Listen for new global articles
   useEffect(() => {
     const publishedArticles = articles.filter(a => a.published);
     if (publishedArticles.length === 0) return;
-
     const latestArticle = publishedArticles[0];
-
     if (lastSeenArticleId.current === null) {
       lastSeenArticleId.current = latestArticle.id;
       return;
     }
-
     if (latestArticle.id !== lastSeenArticleId.current) {
       lastSeenArticleId.current = latestArticle.id;
-
       if (permission === 'granted' && latestArticle.authorEmail !== auth.currentUser?.email) {
         const notification = new Notification('New Article Published!', {
           body: `"${latestArticle.title}" by ${latestArticle.author}`,
           icon: '/icon-192.png',
           badge: '/icon-192.png'
         });
-
         notification.onclick = () => {
           window.focus();
           navigate(`/articles/${latestArticle.id}`);
@@ -139,41 +126,41 @@ export default function Navbar() {
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
 
   const navLinkClass = (path: string) =>
-    `inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium tracking-wide transition-colors ${
+    `inline-flex items-center h-16 px-1 border-b-2 text-[11px] font-bold uppercase tracking-[0.16em] transition-colors ${
       isActive(path)
-        ? 'bg-[#141413] text-white dark:bg-[#F2EFE9] dark:text-[#0E0F11]'
-        : 'text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9] hover:bg-black/5 dark:hover:bg-white/5'
+        ? 'border-red-800 dark:border-[#E05252] text-[#161513] dark:text-[#EAE6DC]'
+        : 'border-transparent text-[#5C584F] dark:text-[#9A968B] hover:border-[#161513] dark:hover:border-[#EAE6DC] hover:text-[#161513] dark:hover:text-[#EAE6DC]'
     }`;
 
   const notificationDropdown = (widthClass: string) => (
-    <div className={`origin-top-right absolute right-0 mt-3 ${widthClass} rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] shadow-xl bg-white dark:bg-[#16181C] overflow-hidden focus:outline-none`}>
-      <div className="px-4 py-3 border-b border-[#E6E2DA] dark:border-[#272A30] flex justify-between items-center">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#141413] dark:text-[#F2EFE9]">Notifications</h3>
+    <div className={`origin-top-right absolute right-0 mt-2 ${widthClass} border border-[#161513] dark:border-[#EAE6DC] bg-[#FAF8F5] dark:bg-[#171715] shadow-lg focus:outline-none z-50`}>
+      <div className="px-4 py-2.5 border-b border-[#D8D3C8] dark:border-[#32312D] flex justify-between items-center">
+        <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#161513] dark:text-[#EAE6DC]">Notifications</h3>
         {permission === 'default' && (
           <button
             onClick={requestNotificationPermission}
-            className="text-[11px] text-red-700 dark:text-red-400 hover:underline font-medium flex items-center gap-1"
+            className="text-[10px] text-red-800 dark:text-[#E05252] hover:underline font-bold uppercase tracking-widest flex items-center gap-1"
           >
             <BellRing className="w-3 h-3" /> Enable
           </button>
         )}
       </div>
-      <div className="max-h-72 overflow-y-auto divide-y divide-[#E6E2DA] dark:divide-[#272A30]">
+      <div className="max-h-72 overflow-y-auto divide-y divide-[#D8D3C8] dark:divide-[#262522]">
         {notifications.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-center text-[#63615C] dark:text-[#9C9A93]">All caught up — no notifications.</p>
+          <p className="px-4 py-5 text-sm font-serif italic text-[#5C584F] dark:text-[#9A968B]">No notifications.</p>
         ) : (
           notifications.map(notification => (
             <div
               key={notification.id}
-              className={`px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-[#F8F7F4] dark:hover:bg-white/5 ${
-                !notification.read ? 'bg-red-50/70 dark:bg-red-500/10' : ''
+              className={`px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/5 ${
+                !notification.read ? 'bg-red-50/80 dark:bg-red-500/10' : ''
               }`}
               onClick={() => {
                 if (!notification.read) markNotificationRead(notification.id).catch(console.error);
               }}
             >
-              <p className="text-[#141413] dark:text-[#F2EFE9] leading-snug">{notification.message}</p>
-              <p className="text-xs text-[#63615C] dark:text-[#9C9A93] mt-1">
+              <p className="text-[#161513] dark:text-[#EAE6DC] leading-snug">{notification.message}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5C584F] dark:text-[#9A968B] mt-1">
                 {new Date(notification.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
               </p>
             </div>
@@ -184,32 +171,30 @@ export default function Navbar() {
   );
 
   return (
-    <nav className="bg-[#F8F7F4]/85 dark:bg-[#0E0F11]/85 backdrop-blur-md border-b border-[#E6E2DA] dark:border-[#272A30] sticky top-0 z-50 transition-colors">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav className="bg-[#FAF8F5] dark:bg-[#111110] border-b border-[#161513] dark:border-[#32312D] sticky top-0 z-50 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Brand + Desktop Nav */}
-          <div className="flex items-center gap-6">
-            <Link to="/" className="flex-shrink-0 flex items-center gap-2.5 group">
-              <span className="h-8 w-8 rounded-full bg-red-700 dark:bg-red-500/20 flex items-center justify-center transition-transform group-hover:scale-105">
-                <PenTool className="h-4 w-4 text-white dark:text-red-400" />
-              </span>
-              <span className="font-serif text-xl font-bold text-[#141413] dark:text-[#F2EFE9] tracking-tight">
+          {/* Brand + Nav Links */}
+          <div className="flex items-center">
+            <Link to="/" className="flex-shrink-0 flex items-center gap-2.5">
+              <PenTool className="h-4 w-4 text-red-800 dark:text-[#E05252]" />
+              <span className="font-serif text-2xl font-black text-[#161513] dark:text-[#EAE6DC] tracking-tight uppercase">
                 Voices Rising
               </span>
             </Link>
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden md:ml-10 md:flex md:space-x-7">
               <Link to="/" className={navLinkClass('/')}>Home</Link>
               <Link to="/articles" className={navLinkClass('/articles')}>Articles</Link>
               <Link to="/about" className={navLinkClass('/about')}>About</Link>
             </div>
           </div>
 
-          {/* Mobile Controls */}
-          <div className="flex items-center md:hidden gap-1.5">
+          {/* Mobile controls */}
+          <div className="flex items-center md:hidden gap-2">
             <button
               onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="p-2 rounded-full text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              aria-label="Toggle evening edition"
+              className="p-2 text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:hover:text-[#EAE6DC]"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -218,11 +203,11 @@ export default function Navbar() {
                 <button
                   onClick={() => setShowNotifications(!showNotifications)}
                   aria-label="Notifications"
-                  className="relative p-2 rounded-full text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9] hover:bg-black/5 dark:hover:bg-white/5"
+                  className="relative p-2 text-[#5C584F] dark:text-[#9A968B] hover:text-[#161513] dark:hover:text-[#EAE6DC]"
                 >
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-red-600 ring-2 ring-[#F8F7F4] dark:ring-[#0E0F11]" />
+                    <span className="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-red-700" />
                   )}
                 </button>
                 {showNotifications && notificationDropdown('w-72')}
@@ -230,38 +215,38 @@ export default function Navbar() {
             )}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-full text-[#141413] dark:text-[#F2EFE9] hover:bg-black/5 dark:hover:bg-white/5"
+              className="p-2 text-[#161513] dark:text-[#EAE6DC]"
             >
               <span className="sr-only">Open main menu</span>
               {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
 
-          {/* Desktop Right Actions */}
-          <div className="hidden md:flex items-center gap-2.5">
-            {userRole && userRole === 'admin' && (
-              <Link to="/admin" className="text-xs font-semibold text-red-700 dark:text-red-400 hover:underline px-2">
+          {/* Desktop actions */}
+          <div className="hidden md:flex items-center gap-4">
+            {userRole === 'admin' && (
+              <Link to="/admin" className={navLinkClass('/admin').replace('border-transparent text-[#5C584F]', 'border-transparent text-red-800')}>
                 Admin
               </Link>
             )}
-            {userRole && userRole === 'writer' && (
-              <Link to="/writer" className="text-xs font-semibold text-red-700 dark:text-red-400 hover:underline px-2">
+            {userRole === 'writer' && (
+              <Link to="/writer" className={navLinkClass('/writer').replace('border-transparent text-[#5C584F]', 'border-transparent text-red-800')}>
                 Writer Studio
               </Link>
             )}
-            {userRole && userRole === 'reader' && (
-              <Link to="/reader" className="text-xs font-semibold text-red-700 dark:text-red-400 hover:underline px-2">
+            {userRole === 'reader' && (
+              <Link to="/reader" className={navLinkClass('/reader').replace('border-transparent text-[#5C584F]', 'border-transparent text-red-800')}>
                 Apply to Write
               </Link>
             )}
 
             <button
               onClick={toggleTheme}
-              aria-label="Toggle dark mode"
-              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9] hover:bg-white dark:hover:bg-[#16181C] transition-colors"
+              aria-label="Toggle evening edition"
+              title={isDark ? 'Day edition (light)' : 'Evening edition (dark)'}
+              className="p-2 border border-[#D8D3C8] dark:border-[#32312D] text-[#5C584F] dark:text-[#9A968B] hover:border-[#161513] dark:hover:border-[#EAE6DC] hover:text-[#161513] dark:hover:text-[#EAE6DC] transition-colors"
             >
-              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
 
             {userRole ? (
@@ -270,17 +255,17 @@ export default function Navbar() {
                   <button
                     onClick={() => setShowNotifications(!showNotifications)}
                     aria-label="Notifications"
-                    className="relative p-2 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-[#63615C] dark:text-[#9C9A93] hover:text-[#141413] dark:hover:text-[#F2EFE9] hover:bg-white dark:hover:bg-[#16181C] transition-colors"
+                    className="relative p-2 border border-[#D8D3C8] dark:border-[#32312D] text-[#5C584F] dark:text-[#9A968B] hover:border-[#161513] dark:hover:border-[#EAE6DC] transition-colors"
                   >
-                    <Bell className="h-4 w-4" />
+                    <Bell className="h-3.5 w-3.5" />
                     {unreadCount > 0 && (
-                      <span className="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-red-600 ring-2 ring-[#F8F7F4] dark:ring-[#0E0F11]" />
+                      <span className="absolute top-1 right-1 block h-1.5 w-1.5 rounded-full bg-red-700" />
                     )}
                   </button>
                   {showNotifications && notificationDropdown('w-80')}
                 </div>
 
-                <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/5 text-[11px] font-medium text-[#63615C] dark:text-[#9C9A93]">
+                <span className="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5C584F] dark:text-[#9A968B]">
                   <User className="h-3.5 w-3.5" />
                   {userRole === 'admin' ? 'Admin' : userRole === 'writer' ? 'Writer' : userRole === 'reader' ? 'Reader' : 'Pending'}
                 </span>
@@ -288,17 +273,15 @@ export default function Navbar() {
                 <a
                   href="/app-release-signed.apk"
                   download
-                  className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-xs font-medium text-[#141413] dark:text-[#F2EFE9] hover:bg-white dark:hover:bg-[#16181C] transition-colors"
+                  className="inline-flex items-center px-3.5 py-2 border border-[#161513] dark:border-[#EAE6DC] text-[10px] font-bold uppercase tracking-[0.16em] text-[#161513] dark:text-[#EAE6DC] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                 >
-                  <Download className="h-3.5 w-3.5 mr-1.5" />
-                  App
+                  <Download className="h-3.5 w-3.5 mr-1.5" /> App
                 </a>
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-medium text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center px-4 py-2 border border-[#161513] dark:border-[#EAE6DC] bg-[#161513] dark:bg-[#EAE6DC] text-white dark:text-[#111110] text-[10px] font-bold uppercase tracking-[0.16em] hover:opacity-90 transition-opacity"
                 >
-                  <LogOut className="h-3.5 w-3.5 mr-1.5" />
-                  Logout
+                  <LogOut className="h-3.5 w-3.5 mr-1.5" /> Logout
                 </button>
               </>
             ) : (
@@ -306,16 +289,15 @@ export default function Navbar() {
                 <a
                   href="/app-release-signed.apk"
                   download
-                  className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-xs font-medium text-[#141413] dark:text-[#F2EFE9] hover:bg-white dark:hover:bg-[#16181C] transition-colors"
+                  className="inline-flex items-center px-3.5 py-2 border border-[#161513] dark:border-[#EAE6DC] text-[10px] font-bold uppercase tracking-[0.16em] text-[#161513] dark:text-[#EAE6DC] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                 >
-                  <Download className="h-3.5 w-3.5 mr-1.5" />
-                  Get App
+                  <Download className="h-3.5 w-3.5 mr-1.5" /> Get App
                 </a>
                 <Link
                   to="/login"
-                  className="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-semibold text-white bg-red-700 hover:bg-red-800 dark:bg-red-500 dark:hover:bg-red-600 transition-colors"
+                  className="inline-flex items-center px-5 py-2 border border-red-800 dark:border-[#E05252] bg-red-800 dark:bg-[#E05252] text-white text-[10px] font-bold uppercase tracking-[0.16em] hover:bg-red-900 dark:hover:bg-red-600 transition-colors"
                 >
-                  Sign in
+                  Login
                 </Link>
               </>
             )}
@@ -325,44 +307,57 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-[#F8F7F4] dark:bg-[#0E0F11] border-b border-[#E6E2DA] dark:border-[#272A30] px-4 pb-5 pt-2 space-y-1">
-          <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className={`block px-4 py-2.5 rounded-xl text-sm font-medium ${isActive('/') ? 'bg-[#141413] text-white dark:bg-[#F2EFE9] dark:text-[#0E0F11]' : 'text-[#63615C] dark:text-[#9C9A93]'}`}>Home</Link>
-          <Link to="/articles" onClick={() => setIsMobileMenuOpen(false)} className={`block px-4 py-2.5 rounded-xl text-sm font-medium ${isActive('/articles') ? 'bg-[#141413] text-white dark:bg-[#F2EFE9] dark:text-[#0E0F11]' : 'text-[#63615C] dark:text-[#9C9A93]'}`}>All Articles</Link>
-          <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className={`block px-4 py-2.5 rounded-xl text-sm font-medium ${isActive('/about') ? 'bg-[#141413] text-white dark:bg-[#F2EFE9] dark:text-[#0E0F11]' : 'text-[#63615C] dark:text-[#9C9A93]'}`}>About</Link>
-
-          <div className="pt-3 mt-3 border-t border-[#E6E2DA] dark:border-[#272A30] space-y-2">
+        <div className="md:hidden bg-[#FAF8F5] dark:bg-[#111110] border-t border-[#D8D3C8] dark:border-[#262522] px-4 py-4 space-y-1">
+          {[
+            { to: '/', label: 'Home' },
+            { to: '/articles', label: 'All Articles' },
+            { to: '/about', label: 'About' },
+          ].map(link => (
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`block pl-3 py-2.5 border-l-2 text-xs font-bold uppercase tracking-[0.16em] ${
+                isActive(link.to)
+                  ? 'border-red-800 dark:border-[#E05252] text-[#161513] dark:text-[#EAE6DC]'
+                  : 'border-transparent text-[#5C584F] dark:text-[#9A968B]'
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <div className="pt-3 mt-3 border-t border-[#D8D3C8] dark:border-[#262522] space-y-2">
             {userRole ? (
               <>
-                <div className="px-4 py-1 flex items-center gap-2 text-xs font-medium text-[#63615C] dark:text-[#9C9A93]">
-                  <User className="h-3.5 w-3.5" />
-                  Signed in as {userRole === 'admin' ? 'Admin' : userRole === 'writer' ? 'Writer' : userRole === 'reader' ? 'Reader' : 'Pending'}
+                <div className="pl-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5C584F] dark:text-[#9A968B]">
+                  Role: {userRole}
                 </div>
                 {userRole === 'admin' && (
-                  <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-sm font-semibold text-red-700 dark:text-red-400">Admin Dashboard</Link>
+                  <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="block pl-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-red-800 dark:text-[#E05252]">Admin Dashboard</Link>
                 )}
                 {userRole === 'writer' && (
-                  <Link to="/writer" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-sm font-semibold text-red-700 dark:text-red-400">Writer Studio</Link>
+                  <Link to="/writer" onClick={() => setIsMobileMenuOpen(false)} className="block pl-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-red-800 dark:text-[#E05252]">Writer Studio</Link>
                 )}
                 {userRole === 'reader' && (
-                  <Link to="/reader" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2.5 rounded-xl text-sm font-semibold text-red-700 dark:text-red-400">Apply to Write</Link>
+                  <Link to="/reader" onClick={() => setIsMobileMenuOpen(false)} className="block pl-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-red-800 dark:text-[#E05252]">Apply to Write</Link>
                 )}
-                <a href="/app-release-signed.apk" download className="flex items-center px-4 py-2.5 rounded-xl text-sm font-medium text-[#141413] dark:text-[#F2EFE9] hover:bg-black/5 dark:hover:bg-white/5">
-                  <Download className="h-4 w-4 mr-2" /> Download App
+                <a href="/app-release-signed.apk" download className="flex items-center pl-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#161513] dark:text-[#EAE6DC]">
+                  <Download className="h-3.5 w-3.5 mr-2" /> Download App
                 </a>
                 <button
                   onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
-                  className="w-full flex items-center px-4 py-2.5 rounded-xl text-sm font-medium text-[#141413] dark:text-[#F2EFE9] hover:bg-black/5 dark:hover:bg-white/5"
+                  className="w-full text-left flex items-center pl-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#161513] dark:text-[#EAE6DC]"
                 >
-                  <LogOut className="h-4 w-4 mr-2" /> Logout
+                  <LogOut className="h-3.5 w-3.5 mr-2" /> Logout
                 </button>
               </>
             ) : (
-              <div className="flex flex-col gap-2 pt-1">
-                <a href="/app-release-signed.apk" download className="w-full flex justify-center items-center px-4 py-2.5 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-sm font-medium text-[#141413] dark:text-[#F2EFE9]">
-                  <Download className="h-4 w-4 mr-2" /> Download App
+              <div className="space-y-2 pt-1">
+                <a href="/app-release-signed.apk" download className="w-full flex justify-center items-center py-2.5 border border-[#161513] dark:border-[#EAE6DC] text-xs font-bold uppercase tracking-[0.16em] text-[#161513] dark:text-[#EAE6DC]">
+                  <Download className="h-3.5 w-3.5 mr-2" /> Download App
                 </a>
-                <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="w-full flex justify-center items-center px-4 py-2.5 rounded-full text-sm font-semibold text-white bg-red-700 hover:bg-red-800 dark:bg-red-500">
-                  Sign in
+                <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="w-full flex justify-center items-center py-2.5 bg-red-800 dark:bg-[#E05252] text-white text-xs font-bold uppercase tracking-[0.16em]">
+                  Login
                 </Link>
               </div>
             )}

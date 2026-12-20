@@ -94,22 +94,22 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-[#F8F7F4] dark:bg-[#0E0F11] py-16 px-4 sm:px-6 lg:px-8 transition-colors">
-      <div className="max-w-md w-full space-y-8 bg-white dark:bg-[#16181C] p-10 rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] shadow-sm">
+    <div className="min-h-[80vh] flex items-center justify-center bg-[#FAF8F5] dark:bg-[#111110] py-16 px-4 sm:px-6 lg:px-8 transition-colors">
+      <div className="max-w-md w-full space-y-8 bg-white dark:bg-[#171715] p-10 rounded-none border border-[#D8D3C8] dark:border-[#32312D] ">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-700 dark:text-red-400 mb-3">
             Welcome Back
           </p>
-          <h2 className="text-3xl font-bold text-[#141413] dark:text-[#F2EFE9] font-serif tracking-tight">
+          <h2 className="text-3xl font-bold text-[#161513] dark:text-[#EAE6DC] font-serif tracking-tight">
             Sign in to Voices Rising
           </h2>
-          <p className="mt-3 text-sm text-[#63615C] dark:text-[#9C9A93]">
+          <p className="mt-3 text-sm text-[#5C584F] dark:text-[#9A968B]">
             Read, react, comment, and contribute stories.
           </p>
         </div>
         <div className="space-y-5">
           {error && (
-            <div className="rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 p-3 text-red-700 dark:text-red-400 text-xs font-medium text-center">
+            <div className="rounded-none bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 p-3 text-red-700 dark:text-red-400 text-xs font-medium text-center">
               {error}
             </div>
           )}
@@ -117,7 +117,7 @@ export default function Login() {
           <button
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full flex justify-center items-center py-3.5 px-6 rounded-full border border-[#E6E2DA] dark:border-[#272A30] text-sm font-semibold text-[#141413] dark:text-[#F2EFE9] bg-[#F8F7F4] dark:bg-[#0E0F11] hover:border-[#141413] dark:hover:border-[#9C9A93] focus:outline-none transition-colors disabled:opacity-50"
+            className="w-full flex justify-center items-center py-3.5 px-6  border border-[#D8D3C8] dark:border-[#32312D] text-sm font-semibold text-[#161513] dark:text-[#EAE6DC] bg-[#FAF8F5] dark:bg-[#111110] hover:border-[#161513] dark:hover:border-[#9A968B] focus:outline-none transition-colors disabled:opacity-50"
           >
             <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
               <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />

@@ -49,35 +49,35 @@ export default function ReaderDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8F7F4] dark:bg-[#0E0F11] py-12 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#E6E2DA] dark:border-[#272A30] border-t-red-700 dark:border-t-red-400"></div>
+      <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#111110] py-12 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#D8D3C8] dark:border-[#32312D] border-t-red-700 dark:border-t-red-400"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-[#0E0F11] py-16 transition-colors">
+    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#111110] py-16 transition-colors">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white dark:bg-[#16181C] rounded-3xl border border-[#E6E2DA] dark:border-[#272A30] p-8 sm:p-10 shadow-sm">
+        <div className="bg-white dark:bg-[#171715] rounded-none border border-[#D8D3C8] dark:border-[#32312D] p-8 sm:p-10 ">
           <div className="flex items-center gap-3 mb-4">
-            <span className="h-10 w-10 rounded-full bg-red-50 dark:bg-red-500/15 flex items-center justify-center">
+            <span className="h-10 w-10  bg-red-50 dark:bg-red-500/15 flex items-center justify-center">
               <PenTool className="h-5 w-5 text-red-700 dark:text-red-400" />
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#141413] dark:text-[#F2EFE9] font-serif">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#161513] dark:text-[#EAE6DC] font-serif">
               Apply to be a Writer
             </h1>
           </div>
 
-          <p className="text-sm sm:text-base text-[#63615C] dark:text-[#9C9A93] mb-8 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5C584F] dark:text-[#9A968B] mb-8 leading-relaxed">
             Share your voice with our community. As a writer, you can draft and submit articles, essays, and stories about human rights.
           </p>
 
           {userApplication ? (
-            <div className={`rounded-2xl border p-7 ${
+            <div className={`rounded-none border p-7 ${
               userApplication.status === 'pending'
-                ? 'bg-[#F8F7F4] dark:bg-[#0E0F11] border-[#E6E2DA] dark:border-[#272A30]'
+                ? 'bg-[#FAF8F5] dark:bg-[#111110] border-[#D8D3C8] dark:border-[#32312D]'
                 : userApplication.status === 'approved'
-                ? 'bg-[#141413] border-[#141413] text-white'
+                ? 'bg-[#161513] border-[#161513] text-white'
                 : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-800 dark:text-red-400'
             }`}>
               <div className="flex items-start gap-4">
@@ -89,7 +89,7 @@ export default function ReaderDashboard() {
                 <div>
                   <h3 className={`text-base font-bold ${
                     userApplication.status === 'pending'
-                      ? 'text-[#141413] dark:text-[#F2EFE9]'
+                      ? 'text-[#161513] dark:text-[#EAE6DC]'
                       : userApplication.status === 'approved'
                       ? 'text-white'
                       : 'text-red-700 dark:text-red-400'
@@ -98,7 +98,7 @@ export default function ReaderDashboard() {
                   </h3>
                   <div className={`mt-2 text-sm leading-relaxed ${
                     userApplication.status === 'pending'
-                      ? 'text-[#63615C] dark:text-[#9C9A93]'
+                      ? 'text-[#5C584F] dark:text-[#9A968B]'
                       : userApplication.status === 'approved'
                       ? 'text-zinc-300'
                       : 'text-red-700/90 dark:text-red-300'
@@ -113,13 +113,13 @@ export default function ReaderDashboard() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
-                <div className="rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 px-4 py-3 text-xs font-medium">
+                <div className="rounded-none bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 px-4 py-3 text-xs font-medium">
                   {error}
                 </div>
               )}
 
               <div>
-                <label htmlFor="reason" className="block text-xs font-semibold uppercase tracking-wider text-[#141413] dark:text-[#F2EFE9] mb-2">
+                <label htmlFor="reason" className="block text-xs font-semibold uppercase tracking-wider text-[#161513] dark:text-[#EAE6DC] mb-2">
                   Why do you want to write for Voices Rising?
                 </label>
                 <textarea
@@ -128,7 +128,7 @@ export default function ReaderDashboard() {
                   rows={6}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="block w-full rounded-2xl border border-[#E6E2DA] dark:border-[#272A30] bg-[#F8F7F4] dark:bg-[#0E0F11] text-[#141413] dark:text-[#F2EFE9] placeholder-[#63615C] dark:placeholder-[#9C9A93] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-4"
+                  className="block w-full rounded-none border border-[#D8D3C8] dark:border-[#32312D] bg-[#FAF8F5] dark:bg-[#111110] text-[#161513] dark:text-[#EAE6DC] placeholder-[#5C584F] dark:placeholder-[#9A968B] focus:outline-none focus:border-red-700 dark:focus:border-red-400 sm:text-sm p-4"
                   placeholder="Tell us about your background, what topics you're passionate about, and why you'd be a good fit..."
                   required
                 />
@@ -137,7 +137,7 @@ export default function ReaderDashboard() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full flex justify-center py-3.5 px-6 rounded-full text-sm font-semibold text-white bg-[#141413] dark:bg-[#F2EFE9] dark:text-[#0E0F11] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+                className="w-full flex justify-center py-3.5 px-6  text-sm font-semibold text-white bg-[#161513] dark:bg-[#EAE6DC] dark:text-[#111110] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Application'}
               </button>
